@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+<channel>
+  <title>Brandon George · Blog</title>
+  <link>https://brandonjgeo.github.io/blog/</link>
+  <description>Notes on geospatial science, agentic AI and leadership.</description>
+  <language>en</language>
+  <item>
+    <title>Hello, world</title>
+    <link>https://brandonjgeo.github.io/blog/hello-world/</link>
+    <guid isPermaLink="true">https://brandonjgeo.github.io/blog/hello-world/</guid>
+    <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
+    <description>A first post to start the blog, and a quick look at how posts are formatted here.</description>
+  </item>
+</channel>
+</rss>

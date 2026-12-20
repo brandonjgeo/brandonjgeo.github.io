@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Build the static blog.
+
+Reads every Markdown file in blog/posts/ and writes:
+  blog/index.html            the list of posts
+  blog/<slug>/index.html     one page per post  ->  /blog/<slug>/
+  blog/feed.xml              an RSS feed
+
+Run from anywhere:  python3 blog/_build/build.py
+Needs one package:  python3 -m pip install markdown
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import math
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+
+# ---------------------------------------------------------------- settings
+SITE_URL = "https://brandonjgeo.github.io"
+AUTHOR = "Brandon George"
+BLOG_TITLE = "Blog"
+BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
+# "light" opens every reader on the white page until they flip the toggle.
+# "system" follows the reader's device setting instead.
+THEME_DEFAULT = "light"
+WORDS_PER_MINUTE = 230
+
+BLOG_DIR = Path(__file__).resolve().parent.parent
+POSTS_DIR = BLOG_DIR / "posts"
+GENERATOR = "brandonjgeo-blog"
+RESERVED = {"assets", "posts", "_build"}
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+FONTS = (
+    "https://fonts.googleapis.com/css2?"
+    "family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800"
+    "&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700"
+    "&family=Inter:wght@300..700"
+    "&family=JetBrains+Mono:wght@400..700&display=swap"
+)
+
+ICON_MOON = (
+    '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 '
+    '8.5 8.5 0 1 0 20.5 14.3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+)
+ICON_SUN = (
+    '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" '
+    'stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6'
+    'M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round"/></svg>'
+)
+
+
+# ---------------------------------------------------------------- parsing
+class Post:
+    def __init__(self, path: Path):
+        text = path.read_text(encoding="utf-8")
+        meta, body = split_front_matter(text, path)
+        self.source = path
+        self.slug = meta.get("slug") or path.stem
+        if not SLUG_RE.match(self.slug) or self.slug in RESERVED:
+            fail(path, f"'{self.slug}' can't be a post URL. Use lowercase letters, numbers and dashes.")
+        self.title = meta.get("title") or fail(path, "needs a title in its front matter.")
+        self.description = meta.get("description", "")
+        try:
+            self.date = dt.date.fromisoformat(meta.get("date", ""))
+        except ValueError:
+            fail(path, "needs a date like 2026-12-20 in its front matter.")
+        self.draft = meta.get("draft", "").lower() in {"true", "yes", "1"}
+        md = markdown.Markdown(
+            extensions=["extra", "smarty", "sane_lists"],
+            output_format="html",
+        )
+        self.html = md.convert(body)
+        words = len(re.sub(r"<[^>]+>", " ", self.html).split())
+        self.minutes = max(1, math.ceil(words / WORDS_PER_MINUTE))
+        self.url = f"{SITE_URL}/blog/{self.slug}/"
+
+
+def split_front_matter(text: str, path: Path) -> tuple[dict[str, str], str]:
+    if not text.startswith("---"):
+        fail(path, "needs front matter between two --- lines at the top.")
+    parts = text.split("\n---", 1)
+    if len(parts) != 2:
+        fail(path, "front matter isn't closed with a --- line.")
+    head, body = parts[0][3:], parts[1].split("\n", 1)[-1] if "\n" in parts[1] else ""
+    meta: dict[str, str] = {}
+    for line in head.strip().splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if ":" not in line:
+            fail(path, f"can't read the front matter line: {line!r}")
+        key, value = line.split(":", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        meta[key.strip().lower()] = value
+    return meta, body
+
+
+def fail(path: Path, message: str):
+    sys.exit(f"{path.name}: {message}")
+
+
+# ---------------------------------------------------------------- templates
+def esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+def nice_date(d: dt.date) -> str:
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def theme_boot() -> str:
+    # Runs before the first paint so the page never flashes the wrong theme.
+    return (
+        "<script>(function(){var d=" + repr(THEME_DEFAULT) + ",t;"
+        "try{t=localStorage.getItem('blog-theme')}catch(e){}"
+        "if(t!=='light'&&t!=='dark'){t=d==='system'&&window.matchMedia&&"
+        "matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}"
+        "document.documentElement.setAttribute('data-theme',t)})();</script>"
+    )
+
+
+def page(*, title: str, description: str, canonical: str, root: str, body: str, og_type: str = "website") -> str:
+    """root is the relative path from this page back to /blog/."""
+    return f"""<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="{GENERATOR}">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(canonical)}">
+<link rel="canonical" href="{esc(canonical)}">
+<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(BLOG_TITLE)}" href="{root}feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="{root}../favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="{root}../favicons/apple-touch-icon.png">
+{theme_boot()}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{FONTS}" rel="stylesheet">
+<link rel="stylesheet" href="{root}assets/blog.css">
+<script src="{root}assets/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="{root}../">{esc(AUTHOR)}</a>
+    <nav class="nav" aria-label="Blog">
+      <a href="{root}">{esc(BLOG_TITLE)}</a>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">{ICON_MOON}{ICON_SUN}</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="bar">
+    <span>© {dt.date.today().year} {esc(AUTHOR)}</span>
+    <span class="links"><a href="{root}feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def meta_line(post: Post) -> str:
+    return (
+        f'<time datetime="{post.date.isoformat()}">{nice_date(post.date)}</time>'
+        f'<span class="dot" aria-hidden="true">·</span>'
+        f"<span>{post.minutes} min read</span>"
+    )
+
+
+def render_post(post: Post) -> str:
+    dek = f'\n    <p class="post-dek">{esc(post.description)}</p>' if post.description else ""
+    body = f"""<article class="post">
+  <header class="post-header">
+    <h1 class="post-title">{esc(post.title)}</h1>{dek}
+    <div class="post-meta">
+      <span class="byline">{esc(AUTHOR)}</span>
+      <span class="when">{meta_line(post)}</span>
+    </div>
+  </header>
+  <div class="prose">
+{post.html}
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All posts</a>
+  </footer>
+</article>"""
+    return page(
+        title=f"{post.title} · {AUTHOR}",
+        description=post.description or BLOG_LEDE,
+        canonical=post.url,
+        root="../",
+        body=body,
+        og_type="article",
+    )
+
+
+def render_index(posts: list[Post]) -> str:
+    if posts:
+        items = "\n".join(
+            f"""    <li class="entry">
+      <a href="{p.slug}/">
+        <p class="entry-meta">{meta_line(p)}</p>
+        <h2 class="entry-title">{esc(p.title)}</h2>
+        {f'<p class="entry-dek">{esc(p.description)}</p>' if p.description else ''}
+      </a>
+    </li>"""
+            for p in posts
+        )
+        listing = f'<ol class="entries" reversed>\n{items}\n  </ol>'
+    else:
+        listing = '<p class="empty">The first post is on its way.</p>'
+    body = f"""<section class="index">
+  <header class="index-header">
+    <p class="kicker">{esc(AUTHOR)} · Writing</p>
+    <h1 class="index-title">{esc(BLOG_TITLE)}</h1>
+    <p class="index-lede">{esc(BLOG_LEDE)}</p>
+  </header>
+  {listing}
+</section>"""
+    return page(
+        title=f"{BLOG_TITLE} · {AUTHOR}",
+        description=BLOG_LEDE,
+        canonical=f"{SITE_URL}/blog/",
+        root="",
+        body=body,
+    )
+
+
+def render_feed(posts: list[Post]) -> str:
+    def rfc822(d: dt.date) -> str:
+        return dt.datetime(d.year, d.month, d.day, 12, tzinfo=dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+    items = "\n".join(
+        f"""  <item>
+    <title>{esc(p.title)}</title>
+    <link>{p.url}</link>
+    <guid isPermaLink="true">{p.url}</guid>
+    <pubDate>{rfc822(p.date)}</pubDate>
+    <description>{esc(p.description or p.title)}</description>
+  </item>"""
+        for p in posts[:20]
+    )
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+<channel>
+  <title>{esc(AUTHOR)} · {esc(BLOG_TITLE)}</title>
+  <link>{SITE_URL}/blog/</link>
+  <description>{esc(BLOG_LEDE)}</description>
+  <language>en</language>
+{items}
+</channel>
+</rss>
+"""
+
+
+# ---------------------------------------------------------------- build
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_text(text, encoding="utf-8")
+        print(f"wrote {path.relative_to(BLOG_DIR.parent)}")
+
+
+def main() -> None:
+    posts = [Post(p) for p in sorted(POSTS_DIR.glob("*.md"))]
+    seen: dict[str, Path] = {}
+    for p in posts:
+        if p.slug in seen:
+            fail(p.source, f"uses the same URL as {seen[p.slug].name}.")
+        seen[p.slug] = p.source
+    live = sorted((p for p in posts if not p.draft), key=lambda p: (p.date, p.title), reverse=True)
+
+    # Remove pages for posts that were deleted, renamed or turned into drafts.
+    # Only folders this script made are touched.
+    keep = {p.slug for p in live}
+    for child in BLOG_DIR.iterdir():
+        index = child / "index.html"
+        if child.is_dir() and child.name not in keep and child.name not in RESERVED and index.exists():
+            if f'name="generator" content="{GENERATOR}"' in index.read_text(encoding="utf-8"):
+                shutil.rmtree(child)
+                print(f"removed blog/{child.name}/")
+
+    for p in live:
+        write(BLOG_DIR / p.slug / "index.html", render_post(p))
+    write(BLOG_DIR / "index.html", render_index(live))
+    write(BLOG_DIR / "feed.xml", render_feed(live))
+    drafts = len(posts) - len(live)
+    print(f"{len(live)} post(s) published" + (f", {drafts} draft(s) skipped" if drafts else ""))
+
+
+if __name__ == "__main__":
+    main()
