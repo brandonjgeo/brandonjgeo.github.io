@@ -236,9 +236,7 @@ def render_index(posts: list[Post]) -> str:
     else:
         listing = '<p class="empty">The first post is on its way.</p>'
     body = f"""<section class="index">
-  <header class="index-header">
-    <h1 class="index-title">{esc(BLOG_TITLE)}</h1>
-  </header>
+  <h1 class="visually-hidden">{esc(BLOG_TITLE)}</h1>
   {listing}
 </section>"""
     return page(
