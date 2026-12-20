@@ -128,17 +128,6 @@ a { color: inherit; }
 .site-footer a:hover { color: var(--accent); }
 
 /* ---------- shared bits ---------- */
-.kicker {
-  display: flex; align-items: center; gap: 10px;
-  margin: 0 0 22px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.kicker::before { content: ""; width: 16px; height: 1px; background: var(--gold); }
 .dot { margin: 0 8px; color: var(--faint); }
 
 /* ---------- blog index ---------- */
@@ -265,6 +254,11 @@ a { color: inherit; }
   color: var(--faint);
 }
 .prose img { display: block; max-width: 100%; height: auto; margin-left: auto; margin-right: auto; border-radius: 4px; }
+.prose figure { margin: 2em 0; }
+.prose figure > svg, .prose figure > canvas, .prose figure > div { display: block; width: 100%; }
+.prose svg, .prose canvas, .prose iframe, .prose video { max-width: 100%; }
+.prose svg { height: auto; }
+.prose figcaption { margin-top: 0.6em; text-align: center; font-family: var(--sans); font-size: 14px; color: var(--muted); }
 .prose p:has(> img:only-child) + p > em:only-child {
   display: block; margin-top: -0.6em; text-align: center; font-family: var(--sans); font-size: 14px; font-style: normal; color: var(--muted);
 }

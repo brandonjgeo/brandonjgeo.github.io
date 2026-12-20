@@ -36,6 +36,48 @@ Put images in `blog/assets/images/` and link them from a post with a relative pa
 ![A short description of the image](../assets/images/my-map.png)
 ```
 
+### Charts and custom HTML
+
+A post can hold raw HTML, inline SVG and `<script>` tags. They pass through the build untouched. Three rules keep them working:
+
+- Start the HTML at the beginning of a line, with a blank line before and after it.
+- Markdown isn't read inside an HTML block, so write HTML there (`<strong>`, not `**`).
+- Code inside `<script>`, `<style>` and `<svg>` doesn't count toward the reading time.
+
+A fixed chart drawn as SVG. `currentColor` makes the line follow the light or dark theme:
+
+```html
+<figure>
+<svg viewBox="0 0 400 160" role="img" aria-label="Closing price, Jan to Jun">
+  <polyline points="0,120 80,90 160,100 240,60 320,70 400,30"
+            fill="none" stroke="currentColor" stroke-width="2"/>
+</svg>
+<figcaption>Closing price, January to June</figcaption>
+</figure>
+```
+
+A chart drawn by a library, here [Chart.js](https://www.chartjs.org/) from a CDN:
+
+```html
+<figure>
+<canvas id="price-chart" aria-label="Closing price" role="img"></canvas>
+<figcaption>Closing price, January to June</figcaption>
+</figure>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+new Chart(document.getElementById("price-chart"), {
+  type: "line",
+  data: {
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    datasets: [{ label: "Close", data: [112, 118, 115, 126, 124, 133] }]
+  }
+});
+</script>
+```
+
+Give each chart its own `id` when a post has more than one. Figures, SVGs and canvases shrink to fit the column on a phone.
+
 ## Build it yourself (optional)
 
 ```sh

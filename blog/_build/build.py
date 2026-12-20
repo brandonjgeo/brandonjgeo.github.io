@@ -79,7 +79,10 @@ class Post:
             output_format="html",
         )
         self.html = md.convert(body)
-        words = len(re.sub(r"<[^>]+>", " ", self.html).split())
+        # Count only the words a reader sees: skip code inside <script>,
+        # <style> and <svg> so a chart doesn't inflate the reading time.
+        visible = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", self.html, flags=re.S | re.I)
+        words = len(re.sub(r"<[^>]+>", " ", visible).split())
         self.minutes = max(1, math.ceil(words / WORDS_PER_MINUTE))
         self.url = f"{SITE_URL}/blog/{self.slug}/"
 
@@ -233,7 +236,6 @@ def render_index(posts: list[Post]) -> str:
         listing = '<p class="empty">The first post is on its way.</p>'
     body = f"""<section class="index">
   <header class="index-header">
-    <p class="kicker">{esc(AUTHOR)} · Writing</p>
     <h1 class="index-title">{esc(BLOG_TITLE)}</h1>
     <p class="index-lede">{esc(BLOG_LEDE)}</p>
   </header>
