@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Fetch five years of S&P 500 and Nasdaq-100 daily closes for the chart post.
 
-Source: FRED, Federal Reserve Bank of St. Louis (series SP500 and NASDAQ100).
-Its CSV download needs no API key.
+Source: Yahoo Finance's chart endpoint for the index symbols ^GSPC and ^NDX.
+It needs no API key and answers from GitHub's runners. (FRED was the first
+choice, but it refuses requests from GitHub Actions.) The endpoint is
+unofficial, so if it changes the job fails loudly and the post keeps showing
+the last good data.
 
 Writes blog/assets/data/sp500-vs-nasdaq100.json with each index rebased to 100
 on the first trading day of the window, so the page never calls a third-party
@@ -16,52 +19,63 @@ Standard library only.
 
 from __future__ import annotations
 
-import csv
 import datetime as dt
-import io
 import json
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 SERIES = {
-    "sp500": {"name": "S&P 500", "fred": "SP500"},
-    "ndx": {"name": "Nasdaq-100", "fred": "NASDAQ100"},
+    "sp500": {"name": "S&P 500", "symbol": "^GSPC"},
+    "ndx": {"name": "Nasdaq-100", "symbol": "^NDX"},
 }
 YEARS = 5
-FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
+CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d"
+MARKET = ZoneInfo("America/New_York")
 OUT = Path(__file__).resolve().parent.parent / "assets" / "data" / "sp500-vs-nasdaq100.json"
 MIN_POINTS = 1000          # about four years of trading days; fewer means a bad download
 STALE_DAYS = 10            # warn when the newest close is older than this
 
 
-def download(series_id: str, start: dt.date) -> dict[dt.date, float]:
-    url = FRED_CSV.format(id=series_id, start=start.isoformat())
+def download(symbol: str, start: dt.date) -> dict[dt.date, float]:
+    url = CHART_URL.format(
+        symbol=urllib.parse.quote(symbol),
+        start=int(dt.datetime(start.year, start.month, start.day, tzinfo=dt.timezone.utc).timestamp()),
+        end=int(time.time()),
+    )
     request = urllib.request.Request(url, headers={"User-Agent": "brandonjgeo-blog-data/1.0"})
     last_error: Exception | None = None
     for attempt, wait in enumerate((0, 15, 45), start=1):
         if wait:
             time.sleep(wait)
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                text = response.read().decode("utf-8")
-            return parse(text, series_id)
+            with urllib.request.urlopen(request, timeout=30) as response:
+                payload = json.load(response)
+            return parse(payload, symbol)
         except Exception as error:  # network errors and bad files alike get a retry
             last_error = error
-            print(f"{series_id}: attempt {attempt} failed: {error}", file=sys.stderr)
-    sys.exit(f"{series_id}: could not download from FRED ({last_error})")
+            print(f"{symbol}: attempt {attempt} failed: {error}", file=sys.stderr)
+    sys.exit(f"{symbol}: could not download ({last_error})")
 
 
-def parse(text: str, series_id: str) -> dict[dt.date, float]:
-    rows = list(csv.reader(io.StringIO(text)))
-    if not rows or len(rows[0]) < 2 or rows[0][1].strip() != series_id:
-        raise ValueError(f"unexpected header {rows[0] if rows else 'empty file'}")
+def parse(payload: dict, symbol: str) -> dict[dt.date, float]:
+    result = payload["chart"]["result"][0]
+    if result["meta"].get("symbol") != symbol:
+        raise ValueError(f"asked for {symbol}, got {result['meta'].get('symbol')}")
+    closes = result["indicators"]["quote"][0]["close"]
+    now = dt.datetime.now(MARKET)
+    session_over = now.weekday() >= 5 or (now.hour, now.minute) >= (16, 30)
     values: dict[dt.date, float] = {}
-    for row in rows[1:]:
-        if len(row) < 2 or row[1].strip() in {"", "."}:
-            continue  # market holidays come through as blanks
-        values[dt.date.fromisoformat(row[0])] = float(row[1])
+    for stamp, close in zip(result["timestamp"], closes):
+        if close is None:
+            continue
+        day = dt.datetime.fromtimestamp(stamp, MARKET).date()
+        if day >= now.date() and not session_over:
+            continue  # today's bar is still moving
+        values[day] = float(close)
     return values
 
 
@@ -82,8 +96,8 @@ def build(raw: dict[str, dict[dt.date, float]]) -> dict:
         base = series[dates[0]]
         values[key] = [round(series[d] / base * 100, 2) for d in dates]
     return {
-        "source": "FRED, Federal Reserve Bank of St. Louis",
-        "series": {key: {"name": s["name"], "fred": s["fred"]} for key, s in SERIES.items()},
+        "source": "Yahoo Finance",
+        "series": {key: {"name": s["name"], "symbol": s["symbol"]} for key, s in SERIES.items()},
         "note": "Daily closes, price only (dividends not included), rebased to 100 on the first day.",
         "start": dates[0].isoformat(),
         "end": end.isoformat(),
@@ -96,7 +110,7 @@ def main() -> None:
     check = "--check" in sys.argv[1:]
     today = dt.date.today()
     start = today.replace(year=today.year - YEARS) - dt.timedelta(days=21)
-    raw = {key: download(s["fred"], start) for key, s in SERIES.items()}
+    raw = {key: download(s["symbol"], start) for key, s in SERIES.items()}
     data = build(raw)
 
     end = dt.date.fromisoformat(data["end"])

@@ -67,7 +67,7 @@ The S&P 500 tracks 500 large US companies. The Nasdaq-100 tracks the 100 largest
 
 ## About the data
 
-- **Source:** daily closing levels of the S&P 500 and the Nasdaq-100 from [FRED](https://fred.stlouisfed.org/), the Federal Reserve Bank of St. Louis.
+- **Source:** daily closing levels of the S&P 500 and the Nasdaq-100 from [Yahoo Finance](https://finance.yahoo.com/).
 - **Method:** both indexes are set to the same start on <span data-ic="start">the first trading day</span>, so the lines show percentage change. These are price returns, so dividends aren't included.
 - **Updates:** the numbers refresh each weekday morning and were last updated on <span data-ic="updated">a recent trading day</span>. The five-year window moves forward with them.
 
