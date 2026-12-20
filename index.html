@@ -82,6 +82,8 @@
   .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy-0);}
   .btn.primary:hover{background:transparent;color:var(--gold);}
   .btn:disabled{opacity:.55;cursor:progress;}
+  .btn.quiet{border-color:transparent;background:transparent;color:var(--paper-dim);padding-left:14px;padding-right:14px;}
+  .btn.quiet:hover{border-color:transparent;}
   .btn svg{width:14px;height:14px;flex:none;}
   .btn:focus-visible,.ctl:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   #play{position:relative;min-height:54px;padding:14px 26px;font-size:14px;}
@@ -139,8 +141,9 @@
         <span class="lbl">Loading…</span>
       </button>
       <button id="play-muted" class="btn" type="button" disabled>Play muted</button>
+      <button id="skip-gate" class="btn quiet" type="button" disabled>Skip intro</button>
     </div>
-    <p class="note">Best with sound<span class="keys"> · <kbd>Space</kbd> pause · <kbd>M</kbd> mute · <kbd>R</kbd> replay</span></p>
+    <p class="note">Best with sound<span class="keys"> · <kbd>Space</kbd> pause · <kbd>M</kbd> mute · <kbd>R</kbd> replay · <kbd>S</kbd> skip</span></p>
   </div>
 </section>
 
@@ -157,6 +160,9 @@
     <button id="c-replay" class="ctl" type="button" aria-label="Replay from the start">
       <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 8.5A6 6 0 1 1 5 13.6"/><path d="M3.6 3.8v4.9h4.9"/></svg>
     </button>
+    <button id="c-skip" class="ctl" type="button" aria-label="Skip to the end">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.2v11.6L12.6 10z" fill="currentColor"/><rect x="13.6" y="4.2" width="2.4" height="11.6" rx="1" fill="currentColor"/></svg>
+    </button>
   </div>
 </div>
 
@@ -165,6 +171,7 @@
     <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 8.5A6 6 0 1 1 5 13.6"/><path d="M3.6 3.8v4.9h4.9"/></svg>
     Replay
   </button>
+  <a class="btn" href="/blog/">Blog</a>
   <a class="btn" href="https://linkedin.com/in/brandonjgeo" target="_blank" rel="noopener">LinkedIn ↗</a>
   <a class="btn" href="https://github.com/brandonjgeo" target="_blank" rel="noopener">GitHub ↗</a>
 </nav>
@@ -1884,7 +1891,8 @@ function nowT() {
 // ============================== UI ==============================
 const $ = id => document.getElementById(id);
 const gate = $('gate'), playBtn = $('play'), playMuted = $('play-muted'), controls = $('controls');
-const cPlay = $('c-play'), cSound = $('c-sound'), cReplay = $('c-replay'), endNav = $('end'), eReplay = $('e-replay');
+const cPlay = $('c-play'), cSound = $('c-sound'), cReplay = $('c-replay'), cSkip = $('c-skip'), endNav = $('end'), eReplay = $('e-replay');
+const skipGate = $('skip-gate');
 let hideTimer = 0;
 function syncControls() {
   const paused = state === 'paused';
@@ -1926,11 +1934,24 @@ function resume() {
 }
 function replay() {
   if (state === 'gate' || state === 'boot') return;
+  // skipped straight from the gate: nothing has played yet, so start for real
+  if (!score.ok) { start(true); return; }
   if (useAudio) { try { score.ac.resume(); } catch (e) {} score.run(.3); lastCT = -1; }
   else { if (score.ok) score.run(.3); perfStart = performance.now() / 1000 + .3; }
   playAt = performance.now(); state = 'playing'; lastT = -1; endShown = false; endFade = 0; windT = 0;
   resetWind(); showEnd(false); syncControls(); pokeControls();
   try { cPlay.focus({ preventScroll: true }); } catch (e) {}
+}
+// jump to the end card: the same frame the reel settles on when it finishes
+function skip() {
+  if (state === 'boot' || endShown) return;
+  if (score.ok) score.stopRun();
+  gate.classList.add('hide');
+  clearTimeout(hideTimer);
+  pausedT = REEL + .3; lastT = pausedT; state = 'ended'; endFade = 0;
+  resetWind(); syncControls();
+  // let the music fade out, then let the audio device rest
+  if (useAudio) setTimeout(() => { if (state === 'ended') try { score.ac.suspend(); } catch (e) {} }, 300);
 }
 function toggleMute() {
   if (!score.ok) return;
@@ -1944,6 +1965,8 @@ cPlay.addEventListener('click', () => (state === 'paused' ? resume() : pause()))
 cSound.addEventListener('click', toggleMute);
 cReplay.addEventListener('click', replay);
 eReplay.addEventListener('click', replay);
+cSkip.addEventListener('click', skip);
+skipGate.addEventListener('click', skip);
 addEventListener('pointerdown', pokeControls, { passive: true });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pokeControls(); }, { passive: true });
 controls.addEventListener('focusin', pokeControls);
@@ -1957,6 +1980,7 @@ addEventListener('keydown', e => {
     if (state === 'paused') resume(); else if (state === 'playing') pause(); else replay();
   } else if (k === 'm') toggleMute();
   else if (k === 'r') replay();
+  else if (k === 's') skip();
   pokeControls();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
@@ -2022,7 +2046,7 @@ state = 'gate';
 requestAnimationFrame(frame);
 fontsReady.then(() => {
   cwCache.clear(); rebuild();
-  playBtn.disabled = false; playMuted.disabled = false; playBtn.querySelector('.lbl').textContent = 'Play with sound';
+  playBtn.disabled = false; playMuted.disabled = false; skipGate.disabled = false; playBtn.querySelector('.lbl').textContent = 'Play with sound';
   const m = /t=([\d.]+)/.exec(location.hash);
   if (m) window.__reel.seek(parseFloat(m[1]));
 });

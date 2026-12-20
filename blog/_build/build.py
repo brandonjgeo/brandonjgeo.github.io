@@ -164,7 +164,7 @@ def page(*, title: str, description: str, canonical: str, root: str, body: str, 
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="{root}../">{esc(AUTHOR)}</a>
+    <a class="brand" href="{root}">{esc(AUTHOR)}</a>
     <nav class="nav" aria-label="Blog">
       <a href="{root}">{esc(BLOG_TITLE)}</a>
       <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">{ICON_MOON}{ICON_SUN}</button>
