@@ -10,7 +10,7 @@
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var plot = root.querySelector(".ic-plot");
   var tip = root.querySelector(".ic-tip");
-  var data, dates, series, active = null;
+  var data, dates, series, active = null, hideTip = null;
 
   function parseDate(s) {
     var p = s.split("-");
@@ -42,7 +42,7 @@
     var width = Math.max(280, Math.round(plot.clientWidth));
     var height = Math.round(Math.min(380, Math.max(240, width * 0.58)));
     var wide = width >= 560;
-    var m = { top: 14, right: wide ? 118 : 58, bottom: 30, left: 46 };
+    var m = { top: 14, right: wide ? 136 : 58, bottom: 30, left: 54 };
     var w = width - m.left - m.right;
     var h = height - m.top - m.bottom;
 
@@ -51,7 +51,7 @@
       series[k].forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; });
     });
     lo = Math.min(lo, 100); hi = Math.max(hi, 100);
-    var step = niceStep(hi - lo, h < 260 ? 4 : 5);
+    var step = niceStep(hi - lo, h < 260 ? 4 : 6);
     var y0 = Math.floor((lo - 100) / step) * step + 100;
     var y1 = Math.ceil((hi - 100) / step) * step + 100;
     var t0 = dates[0].getTime(), t1 = dates[dates.length - 1].getTime();
@@ -169,6 +169,7 @@
       e.preventDefault();
     });
     svg.addEventListener("blur", hide);
+    hideTip = hide;
     hide();
   }
 
@@ -222,6 +223,10 @@
       fillTable();
       draw();
       var timer;
+      // A tap outside the chart closes the readout on touch screens.
+      document.addEventListener("pointerdown", function (e) {
+        if (hideTip && !plot.contains(e.target)) hideTip();
+      });
       window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(draw, 120); });
     })
     .catch(function () {

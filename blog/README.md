@@ -78,6 +78,10 @@ new Chart(document.getElementById("price-chart"), {
 
 Give each chart its own `id` when a post has more than one. Figures, SVGs and canvases shrink to fit the column on a phone.
 
+### Charts with live data
+
+[S&P 500 vs Nasdaq-100](https://brandonjgeo.github.io/blog/sp500-vs-nasdaq100/) is a worked example. The **Refresh index data** GitHub Action (`.github/workflows/index-data.yml`) runs `blog/_build/fetch_indexes.py` each weekday morning, writes `blog/assets/data/sp500-vs-nasdaq100.json` and commits it when the numbers change. The post loads that file from this site and `blog/assets/charts/index-compare.js` draws it, so readers' browsers never call an outside service. You can also run the Action by hand from the **Actions** tab.
+
 ## Build it yourself (optional)
 
 ```sh
@@ -94,6 +98,7 @@ Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the
 | `blog/posts/*.md`          | Your posts. The only files you need to edit.         |
 | `blog/_build/build.py`     | Turns posts into pages. Settings are at the top.     |
 | `blog/assets/`             | Styles (`blog.css`) and the light/dark toggle.       |
+| `blog/assets/data/`        | Data files for charts, refreshed by an Action.       |
 | `blog/index.html`, `blog/<slug>/`, `blog/feed.xml` | Generated. Don't edit by hand. |
 
 The light/dark choice is kept in the reader's own browser. To open the blog in the reader's system theme instead of white, set `THEME_DEFAULT = "system"` in `build.py`.
