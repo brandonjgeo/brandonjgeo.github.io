@@ -134,7 +134,7 @@ a { color: inherit; }
 .index { max-width: var(--column); margin: 0 auto; padding: 72px 24px 0; }
 .index-header { padding-bottom: 40px; border-bottom: 1px solid var(--line); }
 .index-title {
-  margin: 0 0 14px;
+  margin: 0;
   font-family: var(--serif-display);
   font-size: clamp(44px, 8vw, 64px);
   font-weight: 500;
@@ -142,7 +142,6 @@ a { color: inherit; }
   letter-spacing: -0.02em;
   color: var(--heading);
 }
-.index-lede { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 1.5; color: var(--muted); }
 
 .entries { list-style: none; margin: 0; padding: 0; }
 .entry { border-bottom: 1px solid var(--line); }

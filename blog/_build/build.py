@@ -26,6 +26,7 @@ import markdown
 SITE_URL = "https://brandonjgeo.github.io"
 AUTHOR = "Brandon George"
 BLOG_TITLE = "Blog"
+# Not shown on the page; used for search results, link previews and the RSS feed.
 BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
 # "light" opens every reader on the white page until they flip the toggle.
 # "system" follows the reader's device setting instead.
@@ -237,7 +238,6 @@ def render_index(posts: list[Post]) -> str:
     body = f"""<section class="index">
   <header class="index-header">
     <h1 class="index-title">{esc(BLOG_TITLE)}</h1>
-    <p class="index-lede">{esc(BLOG_LEDE)}</p>
   </header>
   {listing}
 </section>"""
