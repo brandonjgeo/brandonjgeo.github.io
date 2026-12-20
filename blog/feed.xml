@@ -6,6 +6,13 @@
   <description>Notes on geospatial science, agentic AI and leadership.</description>
   <language>en</language>
   <item>
+    <title>S&amp;P 500 vs Nasdaq-100, five years</title>
+    <link>https://brandonjgeo.github.io/blog/sp500-vs-nasdaq100/</link>
+    <guid isPermaLink="true">https://brandonjgeo.github.io/blog/sp500-vs-nasdaq100/</guid>
+    <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
+    <description>How the two indexes have grown over the last five years, on a chart that updates itself each weekday.</description>
+  </item>
+  <item>
     <title>Hello, world</title>
     <link>https://brandonjgeo.github.io/blog/hello-world/</link>
     <guid isPermaLink="true">https://brandonjgeo.github.io/blog/hello-world/</guid>

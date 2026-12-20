@@ -1,0 +1,62 @@
+name: Refresh index data
+
+# Keeps the S&P 500 vs Nasdaq-100 post current. Each weekday morning it fetches
+# daily closes from Yahoo Finance (no API key) and commits
+# blog/assets/data/sp500-vs-nasdaq100.json when the numbers change. The post
+# reads that file from this site, so no rebuild is needed.
+on:
+  schedule:
+    - cron: "17 14 * * 2-6"   # 14:17 UTC Tue to Sat, before the US open, so the previous close is final
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "blog/_build/fetch_indexes.py"
+      - ".github/workflows/index-data.yml"
+  pull_request:
+    paths:
+      - "blog/_build/fetch_indexes.py"
+      - ".github/workflows/index-data.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-blog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # On a pull request, only check that the source answers and the data looks right.
+      - name: Check the data source
+        if: github.event_name == 'pull_request'
+        run: python blog/_build/fetch_indexes.py --check
+
+      - name: Fetch
+        if: github.event_name != 'pull_request'
+        run: python blog/_build/fetch_indexes.py
+
+      - name: Commit the data file
+        if: github.event_name != 'pull_request'
+        run: |
+          git add blog/assets/data
+          if git diff --cached --quiet; then
+            echo "Index data already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh index data"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
