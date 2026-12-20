@@ -165,10 +165,7 @@ def page(*, title: str, description: str, canonical: str, root: str, body: str, 
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="{root}">{esc(AUTHOR)}</a>
-    <nav class="nav" aria-label="Blog">
-      <a href="{root}">{esc(BLOG_TITLE)}</a>
-      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">{ICON_MOON}{ICON_SUN}</button>
-    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">{ICON_MOON}{ICON_SUN}</button>
   </div>
 </header>
 <main id="main">

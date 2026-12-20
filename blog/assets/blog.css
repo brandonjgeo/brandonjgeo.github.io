@@ -91,14 +91,8 @@ a { color: inherit; }
   color: var(--heading);
   text-decoration: none;
 }
-.nav { display: flex; align-items: center; gap: 18px; }
-.nav a {
-  font-size: 14px;
-  color: var(--muted);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.nav a:hover, .brand:hover { color: var(--accent); }
+.brand { transition: color 0.2s ease; }
+.brand:hover { color: var(--accent); }
 
 .theme-toggle {
   width: 38px; height: 38px;
