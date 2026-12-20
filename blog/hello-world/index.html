@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="brandonjgeo-blog">
+<title>Hello, world · Brandon George</title>
+<meta name="description" content="A first post to start the blog, and a quick look at how posts are formatted here.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hello, world · Brandon George">
+<meta property="og:description" content="A first post to start the blog, and a quick look at how posts are formatted here.">
+<meta property="og:url" content="https://brandonjgeo.github.io/blog/hello-world/">
+<link rel="canonical" href="https://brandonjgeo.github.io/blog/hello-world/">
+<link rel="alternate" type="application/rss+xml" title="Brandon George · Blog" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../../favicons/apple-touch-icon.png">
+<script>(function(){var d='light',t;try{t=localStorage.getItem('blog-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=d==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script src="../assets/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../../">Brandon George</a>
+    <nav class="nav" aria-label="Blog">
+      <a href="../">Blog</a>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <header class="post-header">
+    <h1 class="post-title">Hello, world</h1>
+    <p class="post-dek">A first post to start the blog, and a quick look at how posts are formatted here.</p>
+    <div class="post-meta">
+      <span class="byline">Brandon George</span>
+      <span class="when"><time datetime="2026-12-20">Dec 20, 2026</time><span class="dot" aria-hidden="true">·</span><span>1 min read</span></span>
+    </div>
+  </header>
+  <div class="prose">
+<p>This is the first post on the blog. It lives in one Markdown file, <code>blog/posts/hello-world.md</code>, and the file name becomes its address: <strong>/blog/hello-world/</strong>.</p>
+<h2>What I&rsquo;ll write about</h2>
+<p>Mostly the things I spend my days on:</p>
+<ul>
+<li>Geospatial science, and what changes when maps meet machine learning</li>
+<li>Agentic AI, and building systems that do real work</li>
+<li>Leadership, and what I&rsquo;m learning about building teams</li>
+</ul>
+<blockquote>
+<p>Writing is how I find out what I actually think.</p>
+</blockquote>
+<h2>How a post is put together</h2>
+<p>Headings, lists, quotes, links like <a href="https://github.com/brandonjgeo">my GitHub</a> and code all come straight from Markdown:</p>
+<pre><code class="language-python">import geopandas as gpd
+
+parcels = gpd.read_file(&quot;parcels.geojson&quot;)
+print(parcels.area.describe())
+</code></pre>
+<hr>
+<p>That&rsquo;s it for now. More soon.</p>
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All posts</a>
+  </footer>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="bar">
+    <span>© 2026 Brandon George</span>
+    <span class="links"><a href="../feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
