@@ -2,6 +2,7 @@
 title: The Surveyor (sample story)
 date: 2026-12-27
 description: A placeholder to show how a story looks on this page. Replace this file with your first story, or add draft: true to hide it.
+draft: true
 ---
 
 The surveyor arrived on the last bus of the day, carrying a tripod over one shoulder and a canvas bag that clinked when she set it down. Nobody in Hollin Ford had asked for her. The town had been on the map for two hundred years and saw no reason to be measured again.
