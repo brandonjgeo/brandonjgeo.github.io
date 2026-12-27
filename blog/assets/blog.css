@@ -272,6 +272,45 @@ a { color: inherit; }
 .prose .footnote { font-size: 16px; color: var(--muted); }
 .prose .footnote hr { display: none; }
 
+/* ---------- stories ----------
+   The list is an author's list of works: titles only, no cards.
+   A story is set like a book: a centered title, paragraphs that run on
+   with an indent instead of a gap, and "* * *" (or ---) for a scene break. */
+.works-index { padding-top: 64px; }
+.works-title {
+  margin: 0 0 32px;
+  font-family: var(--serif-display);
+  font-size: clamp(34px, 6vw, 46px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  color: var(--heading);
+}
+.works { list-style: none; margin: 0; padding: 0; }
+.works li + li { margin-top: 14px; }
+.works a {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.works a:hover { color: var(--accent); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.18em; }
+
+.story-header { margin-bottom: 48px; text-align: center; }
+.story-header .post-title { margin-bottom: 0; }
+.story-sub {
+  margin: 14px 0 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.prose-story > p + p { margin-top: 0; text-indent: 1.5em; }
+.prose-story > hr { margin: 1.8em 0; }
+
 .post-end { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .back { font-size: 15px; color: var(--muted); text-decoration: none; }
 .back:hover { color: var(--accent); }
@@ -281,6 +320,8 @@ a { color: inherit; }
   .index, .post { padding-left: 20px; padding-right: 20px; }
   .index { padding-top: 16px; }
   .post { padding-top: 40px; }
+  .works-index { padding-top: 40px; }
+  .works a { font-size: 20px; }
   .prose { font-size: 18px; line-height: 1.62; }
   .prose h2 { font-size: 24px; }
   .prose h3 { font-size: 20px; }

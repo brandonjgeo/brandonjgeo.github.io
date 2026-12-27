@@ -82,6 +82,14 @@ Give each chart its own `id` when a post has more than one. Figures, SVGs and ca
 
 [S&P 500 vs Nasdaq-100](https://brandonjgeo.github.io/blog/sp500-vs-nasdaq100/) is a worked example. The **Refresh index data** GitHub Action (`.github/workflows/index-data.yml`) runs `blog/_build/fetch_indexes.py` each weekday morning, writes `blog/assets/data/sp500-vs-nasdaq100.json` and commits it when the numbers change. The post loads that file from this site and `blog/assets/charts/index-compare.js` draws it, so readers' browsers never call an outside service. You can also run the Action by hand from the **Actions** tab.
 
+## Stories
+
+Short fiction lives at <https://brandonjgeo.github.io/stories/>, built by the same script with the same look. Add a story the same way as a post, but in `stories/posts/`: `stories/posts/the-long-walk.md` is published at `/stories/the-long-walk/`. Front matter is the same (`title`, `date`, and optionally `description`, `draft` and `slug`). The `date` only sets the order, newest first; it isn't shown.
+
+The stories page is a plain list of titles, like an author's list of works, with no dates, summaries or reading times. A story page is set like a book: the title is centered, `description` (if you give one) appears under it as an italic subtitle, paragraphs run on with an indent instead of a blank gap, and a line with `* * *` (or `---`) marks a scene break. Stories have their own RSS feed at `/stories/feed.xml`, and the footer links the blog and stories to each other.
+
+`stories/posts/the-surveyor.md` is a placeholder. Replace it with your first story, or add `draft: true` to hide it.
+
 ## Build it yourself (optional)
 
 ```sh
@@ -96,9 +104,11 @@ Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the
 | Path                       | What it is                                           |
 | -------------------------- | ---------------------------------------------------- |
 | `blog/posts/*.md`          | Your posts. The only files you need to edit.         |
+| `stories/posts/*.md`       | Your stories.                                        |
 | `blog/_build/build.py`     | Turns posts into pages. Settings are at the top.     |
 | `blog/assets/`             | Styles (`blog.css`) and the light/dark toggle.       |
 | `blog/assets/data/`        | Data files for charts, refreshed by an Action.       |
 | `blog/index.html`, `blog/<slug>/`, `blog/feed.xml` | Generated. Don't edit by hand. |
+| `stories/index.html`, `stories/<slug>/`, `stories/feed.xml` | Generated. Don't edit by hand. |
 
 The light/dark choice is kept in the reader's own browser. To open the blog in the reader's system theme instead of white, set `THEME_DEFAULT = "system"` in `build.py`.
