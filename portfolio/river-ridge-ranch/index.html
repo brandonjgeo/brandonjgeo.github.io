@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="brandonjgeo-blog">
+<title>How Do You Define a Tree? · Brandon George</title>
+<meta name="description" content="A carbon sequestration report for River Ridge Ranch, built from drone imagery and field data for my graduate program.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Do You Define a Tree? · Brandon George">
+<meta property="og:description" content="A carbon sequestration report for River Ridge Ranch, built from drone imagery and field data for my graduate program.">
+<meta property="og:url" content="https://brandonjgeo.github.io/portfolio/river-ridge-ranch/">
+<link rel="canonical" href="https://brandonjgeo.github.io/portfolio/river-ridge-ranch/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../../favicons/apple-touch-icon.png">
+<script>(function(){var d='light',t;try{t=localStorage.getItem('blog-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=d==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../blog/assets/blog.css">
+<script src="../../blog/assets/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../">Brandon George</a>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="post project">
+  <header class="post-header">
+    <h1 class="post-title">How Do You Define a Tree?</h1>
+    <p class="post-dek">A carbon sequestration report for River Ridge Ranch, built from drone imagery and field data for my graduate program.</p>
+    <div class="post-meta">
+      <span class="when"><span>2021</span><span class="dot" aria-hidden="true">·</span><span>Remote sensing</span><span class="dot" aria-hidden="true">·</span><span>UAV</span><span class="dot" aria-hidden="true">·</span><span>Python</span></span>
+    </div>
+    <p class="project-links"><a class="project-link" href="https://storymaps.arcgis.com/stories/ac4b7dfedc614e3ba7e0bd15b2ca6b2c" rel="noopener">View story map <span aria-hidden="true">↗</span></a><a class="project-link" href="https://doi.org/10.13140/RG.2.2.35334.09289" rel="noopener">Paper <span aria-hidden="true">↗</span></a><a class="project-link" href="https://github.com/brandonjgeo/ArcGIS-API-for-Python-Raster-Processing" rel="noopener">Code <span aria-hidden="true">↗</span></a></p>
+  </header>
+  <div class="prose">
+<p>River Ridge Ranch was used for cattle ranching for over a century and is now recovering from intense grazing, returning to its natural state as an oak woodland. Our study asked whether the measurements a carbon sequestration report depends on (tree species, height, diameter at breast height and health) could be collected with an unoccupied aerial vehicle, or UAV, instead of by hand.</p>
+<p>The work below all supports one graduate project, written up in the paper <em>How Do You Define a Tree? Creating a Carbon Sequestration Report for River Ridge Ranch Using Unoccupied Aerial Vehicles</em> (preprint, August 2021) with Kane Diaz and Kevin Bodrogi.</p>
+<h2>The carbon sequestration report</h2>
+<p>We flew imagery over a portion of the ranch known as Gary&rsquo;s Swath and gathered field data alongside it. An eBee UAV collected nadir and off-nadir imagery, and in-situ data was collected with the Collector app for accuracy reporting. The imagery was processed in ArcGIS Pro and Pix4Dmapper.</p>
+<p>After our accuracy assessment, we ran the data through i-Tree Canopy v7 to produce the report: total carbon storage, yearly carbon sequestration, pollution removal, avoided runoff and structural value. On just a small portion of the ranch, 53 acres, the report shows hundreds of thousands of dollars in environmental benefits.</p>
+<h2>Checking the accuracy of the 10-band imagery</h2>
+<p>The 10-band imagery came from a MicaSense dual camera system flown on two separate flights over the ranch. I compared the coregistration of manual measurements with measurements generated by software, to understand how the two flights&rsquo; imagery overlapped and to remove possible errors and anomalies before the report was run.</p>
+<p>The shift in pixels came to a total RMSE of about 0.06345 feet from the manual measurements and about 0.067 feet from the software.</p>
+<h2>Isolating the tree canopy from a 3D point cloud</h2>
+<p>We used structure from motion to build a three-dimensional model of the study area, then classified the point cloud by our study criteria to separate the tree canopy. That model became an input to the canopy height model.</p>
+<h2>Automating the workflow with Python</h2>
+<p>Working in a team, we automated parts of the report with the ArcGIS API for Python: the canopy height model, the NDVI and NDRE vegetation indices, and the supervised classification. The code is on GitHub.</p>
+<h2>Results</h2>
+<p>According to the paper, Gary&rsquo;s Swath sequestered 13.42 tons of carbon (about $2.29 thousand a year), and live oak was the best overall tree species for carbon sequestration. The project was 71 percent accurate. The paper recommends improvements to data collection, image analysis and processing, code, statistical analysis and APIs to raise that accuracy before applying the method to the whole ranch.</p>
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All projects</a>
+  </footer>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="bar">
+    <span>© 2026 Brandon George</span>
+    <span class="links"><a href="../../blog/">Blog</a><a href="../../stories/">Stories</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -120,12 +120,12 @@ What the project was, what you built and what came of it.
 | `image`       | A picture in `portfolio/images/`, or an `https://` address. Shown on the tile (cropped to 16:10) and at the top of the project page. Without one, the tile gets gold contour lines drawn from the project's address. |
 | `image_alt`   | A short description of the picture, for screen readers.                       |
 | `link`        | Adds a **Visit** button to the live project.                                  |
+| `link_label`  | Renames the **Visit** button, like `View story map`.                          |
+| `paper`       | Adds a **Paper** button, for a paper or report about the project.             |
 | `code`        | Adds a **Code** button to its source.                                          |
 | `draft: true`, `slug` | Same as for posts.                                                     |
 
 The portfolio has no RSS feed. The footer on every page links the blog, stories and portfolio to each other.
-
-The three `sample-*.md` files in `portfolio/projects/` are placeholders. Replace them with real projects, or add `draft: true` to hide them.
 
 ## Build it yourself (optional)
 
