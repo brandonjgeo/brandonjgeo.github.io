@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+<channel>
+  <title>Brandon George · Stories</title>
+  <link>https://brandonjgeo.github.io/stories/</link>
+  <description>Short fiction by Brandon George.</description>
+  <language>en</language>
+  <item>
+    <title>The Surveyor (sample story)</title>
+    <link>https://brandonjgeo.github.io/stories/the-surveyor/</link>
+    <guid isPermaLink="true">https://brandonjgeo.github.io/stories/the-surveyor/</guid>
+    <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+    <description>A placeholder to show how a story looks on this page. Replace this file with your first story, or add draft: true to hide it.</description>
+  </item>
+</channel>
+</rss>

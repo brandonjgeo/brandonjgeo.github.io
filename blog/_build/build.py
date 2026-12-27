@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build the static blog.
+"""Build the static blog and the stories section.
 
 Reads every Markdown file in blog/posts/ and writes:
   blog/index.html            the list of posts
   blog/<slug>/index.html     one page per post  ->  /blog/<slug>/
   blog/feed.xml              an RSS feed
+
+and does the same for stories/posts/ into stories/  ->  /stories/<slug>/.
+Both sections share one set of templates and blog/assets/blog.css.
 
 Run from anywhere:  python3 blog/_build/build.py
 Needs one package:  python3 -m pip install markdown
@@ -33,8 +36,11 @@ BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
 THEME_DEFAULT = "light"
 WORDS_PER_MINUTE = 230
 
+STORIES_TITLE = "Stories"
+STORIES_LEDE = "Short fiction by Brandon George."
+
 BLOG_DIR = Path(__file__).resolve().parent.parent
-POSTS_DIR = BLOG_DIR / "posts"
+SITE_DIR = BLOG_DIR.parent
 GENERATOR = "brandonjgeo-blog"
 RESERVED = {"assets", "posts", "_build"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -59,15 +65,40 @@ ICON_SUN = (
 )
 
 
+# ---------------------------------------------------------------- sections
+class Section:
+    """One list of pages built from a folder of Markdown files."""
+
+    def __init__(self, *, name: str, title: str, lede: str, item: str, assets: str,
+                 other: tuple[str, str]):
+        self.name = name            # folder and URL: /<name>/
+        self.title = title
+        self.lede = lede
+        self.item = item            # "post" or "story", used in labels
+        self.assets = assets        # path from this section's index to blog/assets/
+        self.other = other          # (label, folder) of the other section, for the footer
+        self.dir = SITE_DIR / name
+        self.sources = self.dir / "posts"
+        self.url = f"{SITE_URL}/{name}/"
+
+
+BLOG = Section(name="blog", title=BLOG_TITLE, lede=BLOG_LEDE, item="post",
+               assets="assets/", other=("Stories", "stories"))
+STORIES = Section(name="stories", title=STORIES_TITLE, lede=STORIES_LEDE, item="story",
+                  assets="../blog/assets/", other=("Blog", "blog"))
+SECTIONS = [BLOG, STORIES]
+
+
 # ---------------------------------------------------------------- parsing
 class Post:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, section: Section):
         text = path.read_text(encoding="utf-8")
         meta, body = split_front_matter(text, path)
         self.source = path
+        self.section = section
         self.slug = meta.get("slug") or path.stem
         if not SLUG_RE.match(self.slug) or self.slug in RESERVED:
-            fail(path, f"'{self.slug}' can't be a post URL. Use lowercase letters, numbers and dashes.")
+            fail(path, f"'{self.slug}' can't be a {section.item} URL. Use lowercase letters, numbers and dashes.")
         self.title = meta.get("title") or fail(path, "needs a title in its front matter.")
         self.description = meta.get("description", "")
         try:
@@ -85,7 +116,7 @@ class Post:
         visible = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", self.html, flags=re.S | re.I)
         words = len(re.sub(r"<[^>]+>", " ", visible).split())
         self.minutes = max(1, math.ceil(words / WORDS_PER_MINUTE))
-        self.url = f"{SITE_URL}/blog/{self.slug}/"
+        self.url = f"{section.url}{self.slug}/"
 
 
 def split_front_matter(text: str, path: Path) -> tuple[dict[str, str], str]:
@@ -133,8 +164,11 @@ def theme_boot() -> str:
     )
 
 
-def page(*, title: str, description: str, canonical: str, root: str, body: str, og_type: str = "website") -> str:
-    """root is the relative path from this page back to /blog/."""
+def page(*, section: Section, title: str, description: str, canonical: str, root: str, body: str,
+         og_type: str = "website") -> str:
+    """root is the relative path from this page back to the section's index (/blog/ or /stories/)."""
+    assets = root + section.assets
+    other_label, other_dir = section.other
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -150,15 +184,15 @@ def page(*, title: str, description: str, canonical: str, root: str, body: str, 
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
 <link rel="canonical" href="{esc(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(BLOG_TITLE)}" href="{root}feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(section.title)}" href="{root}feed.xml">
 <link rel="icon" type="image/png" sizes="32x32" href="{root}../favicons/favicon-32x32.png">
 <link rel="apple-touch-icon" href="{root}../favicons/apple-touch-icon.png">
 {theme_boot()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/blog.css">
-<script src="{root}assets/theme.js" defer></script>
+<link rel="stylesheet" href="{assets}blog.css">
+<script src="{assets}theme.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -174,7 +208,7 @@ def page(*, title: str, description: str, canonical: str, root: str, body: str, 
 <footer class="site-footer">
   <div class="bar">
     <span>© {dt.date.today().year} {esc(AUTHOR)}</span>
-    <span class="links"><a href="{root}feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+    <span class="links"><a href="{root}../{other_dir}/">{other_label}</a><a href="{root}feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
   </div>
 </footer>
 </body>
@@ -190,7 +224,36 @@ def meta_line(post: Post) -> str:
     )
 
 
+def render_story(post: Post) -> str:
+    # A story reads like a page in a book, not an article: the title, an
+    # optional subtitle, then the text. No byline, date or reading time.
+    sub = f'\n    <p class="story-sub">{esc(post.description)}</p>' if post.description else ""
+    body = f"""<article class="post story">
+  <header class="story-header">
+    <h1 class="post-title">{esc(post.title)}</h1>{sub}
+  </header>
+  <div class="prose prose-story">
+{post.html}
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All stories</a>
+  </footer>
+</article>"""
+    return page(
+        section=post.section,
+        title=f"{post.title} · {AUTHOR}",
+        description=post.description or post.section.lede,
+        canonical=post.url,
+        root="../",
+        body=body,
+        og_type="article",
+    )
+
+
 def render_post(post: Post) -> str:
+    if post.section is STORIES:
+        return render_story(post)
+    section = post.section
     dek = f'\n    <p class="post-dek">{esc(post.description)}</p>' if post.description else ""
     body = f"""<article class="post">
   <header class="post-header">
@@ -209,7 +272,8 @@ def render_post(post: Post) -> str:
 </article>"""
     return page(
         title=f"{post.title} · {AUTHOR}",
-        description=post.description or BLOG_LEDE,
+        section=section,
+        description=post.description or section.lede,
         canonical=post.url,
         root="../",
         body=body,
@@ -217,7 +281,30 @@ def render_post(post: Post) -> str:
     )
 
 
-def render_index(posts: list[Post]) -> str:
+def render_story_list(section: Section, posts: list[Post]) -> str:
+    # An author's list of works: just the titles, newest first.
+    if posts:
+        items = "\n".join(f'    <li><a href="{p.slug}/">{esc(p.title)}</a></li>' for p in posts)
+        listing = f'<ul class="works">\n{items}\n  </ul>'
+    else:
+        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
+    body = f"""<section class="index works-index">
+  <h1 class="works-title">{esc(section.title)}</h1>
+  {listing}
+</section>"""
+    return page(
+        section=section,
+        title=f"{section.title} · {AUTHOR}",
+        description=section.lede,
+        canonical=section.url,
+        root="",
+        body=body,
+    )
+
+
+def render_index(section: Section, posts: list[Post]) -> str:
+    if section is STORIES:
+        return render_story_list(section, posts)
     if posts:
         items = "\n".join(
             f"""    <li class="entry">
@@ -231,21 +318,22 @@ def render_index(posts: list[Post]) -> str:
         )
         listing = f'<ol class="entries" reversed>\n{items}\n  </ol>'
     else:
-        listing = '<p class="empty">The first post is on its way.</p>'
+        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
     body = f"""<section class="index">
-  <h1 class="visually-hidden">{esc(BLOG_TITLE)}</h1>
+  <h1 class="visually-hidden">{esc(section.title)}</h1>
   {listing}
 </section>"""
     return page(
-        title=f"{BLOG_TITLE} · {AUTHOR}",
-        description=BLOG_LEDE,
-        canonical=f"{SITE_URL}/blog/",
+        section=section,
+        title=f"{section.title} · {AUTHOR}",
+        description=section.lede,
+        canonical=section.url,
         root="",
         body=body,
     )
 
 
-def render_feed(posts: list[Post]) -> str:
+def render_feed(section: Section, posts: list[Post]) -> str:
     def rfc822(d: dt.date) -> str:
         return dt.datetime(d.year, d.month, d.day, 12, tzinfo=dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
 
@@ -262,9 +350,9 @@ def render_feed(posts: list[Post]) -> str:
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0">
 <channel>
-  <title>{esc(AUTHOR)} · {esc(BLOG_TITLE)}</title>
-  <link>{SITE_URL}/blog/</link>
-  <description>{esc(BLOG_LEDE)}</description>
+  <title>{esc(AUTHOR)} · {esc(section.title)}</title>
+  <link>{section.url}</link>
+  <description>{esc(section.lede)}</description>
   <language>en</language>
 {items}
 </channel>
@@ -277,11 +365,11 @@ def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         path.write_text(text, encoding="utf-8")
-        print(f"wrote {path.relative_to(BLOG_DIR.parent)}")
+        print(f"wrote {path.relative_to(SITE_DIR)}")
 
 
-def main() -> None:
-    posts = [Post(p) for p in sorted(POSTS_DIR.glob("*.md"))]
+def build(section: Section) -> None:
+    posts = [Post(p, section) for p in sorted(section.sources.glob("*.md"))]
     seen: dict[str, Path] = {}
     for p in posts:
         if p.slug in seen:
@@ -292,19 +380,26 @@ def main() -> None:
     # Remove pages for posts that were deleted, renamed or turned into drafts.
     # Only folders this script made are touched.
     keep = {p.slug for p in live}
-    for child in BLOG_DIR.iterdir():
+    section.dir.mkdir(exist_ok=True)
+    for child in section.dir.iterdir():
         index = child / "index.html"
         if child.is_dir() and child.name not in keep and child.name not in RESERVED and index.exists():
             if f'name="generator" content="{GENERATOR}"' in index.read_text(encoding="utf-8"):
                 shutil.rmtree(child)
-                print(f"removed blog/{child.name}/")
+                print(f"removed {section.name}/{child.name}/")
 
     for p in live:
-        write(BLOG_DIR / p.slug / "index.html", render_post(p))
-    write(BLOG_DIR / "index.html", render_index(live))
-    write(BLOG_DIR / "feed.xml", render_feed(live))
+        write(section.dir / p.slug / "index.html", render_post(p))
+    write(section.dir / "index.html", render_index(section, live))
+    write(section.dir / "feed.xml", render_feed(section, live))
     drafts = len(posts) - len(live)
-    print(f"{len(live)} post(s) published" + (f", {drafts} draft(s) skipped" if drafts else ""))
+    word = "stories" if section is STORIES else "posts"
+    print(f"{section.name}: {len(live)} {word} published" + (f", {drafts} draft(s) skipped" if drafts else ""))
+
+
+def main() -> None:
+    for section in SECTIONS:
+        build(section)
 
 
 if __name__ == "__main__":

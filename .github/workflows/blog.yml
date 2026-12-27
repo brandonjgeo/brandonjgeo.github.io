@@ -1,12 +1,14 @@
 name: Build blog
 
-# Turns blog/posts/*.md into HTML pages and commits them, so a new post only
-# needs a Markdown file. Touches nothing outside blog/.
+# Turns blog/posts/*.md and stories/posts/*.md into HTML pages and commits
+# them, so a new post or story only needs a Markdown file. Touches nothing
+# outside blog/ and stories/.
 on:
   push:
     branches: [main]
     paths:
       - "blog/posts/**"
+      - "stories/posts/**"
       - "blog/_build/**"
   workflow_dispatch:
 
@@ -35,9 +37,9 @@ jobs:
 
       - name: Commit generated pages
         run: |
-          git add -A blog
+          git add -A blog stories
           if git diff --cached --quiet; then
-            echo "Blog pages already up to date."
+            echo "Blog and story pages already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
