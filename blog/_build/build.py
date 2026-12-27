@@ -120,8 +120,15 @@ class Post:
         self.year = meta.get("year") or str(self.date.year)
         self.image = meta.get("image", "")
         self.image_alt = meta.get("image_alt", "")
-        if self.image and not (self.image.startswith("https://") or IMAGE_RE.match(self.image)):
-            fail(path, "image should be a file in portfolio/images/ (like images/map.png) or an https:// address.")
+        # The picture at the top of the project page: the tile's image unless
+        # hero names another one, or "none" for no picture there.
+        self.hero = meta.get("hero", self.image)
+        self.hero_alt = meta.get("hero_alt", self.image_alt if self.hero == self.image else "")
+        if self.hero == "none":
+            self.hero = ""
+        for key, value in (("image", self.image), ("hero", self.hero)):
+            if value and not (value.startswith("https://") or IMAGE_RE.match(value)):
+                fail(path, f"{key} should be a file in portfolio/images/ (like images/map.png) or an https:// address.")
         self.links = []
         for key, label in (("link", meta.get("link_label") or "Visit"), ("paper", "Paper"), ("code", "Code")):
             href = meta.get(key, "")
@@ -305,9 +312,10 @@ def project_meta(post: Post) -> str:
 
 
 def project_image(post: Post, prefix: str, cls: str, *, tile: bool) -> str:
-    src = post.image if post.image.startswith("https://") else prefix + post.image
+    image = post.image if tile else post.hero
+    src = image if image.startswith("https://") else prefix + image
     # On a tile the title says what the project is, so the picture is decoration.
-    alt = "" if tile else post.image_alt
+    alt = "" if tile else post.hero_alt
     loading = ' loading="lazy"' if tile else ""
     return f'<img class="{cls}" src="{esc(src)}" alt="{esc(alt)}"{loading} decoding="async">'
 
@@ -321,7 +329,7 @@ def render_project(post: Post) -> str:
             for label, href in post.links
         )
         actions = f'\n    <p class="project-links">{buttons}</p>'
-    hero = f"\n  <figure class=\"project-hero\">{project_image(post, '../', 'project-img', tile=False)}</figure>" if post.image else ""
+    hero = f"\n  <figure class=\"project-hero\">{project_image(post, '../', 'project-img', tile=False)}</figure>" if post.hero else ""
     body = f"""<article class="post project">
   <header class="post-header">
     <h1 class="post-title">{esc(post.title)}</h1>{dek}
