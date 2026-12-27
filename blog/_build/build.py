@@ -6,8 +6,10 @@ Reads every Markdown file in blog/posts/ and writes:
   blog/<slug>/index.html     one page per post  ->  /blog/<slug>/
   blog/feed.xml              an RSS feed
 
-and does the same for stories/posts/ into stories/  ->  /stories/<slug>/.
-Both sections share one set of templates and blog/assets/blog.css.
+and does the same for stories/posts/ into stories/  ->  /stories/<slug>/,
+and for portfolio/projects/ into portfolio/  ->  /portfolio/<slug>/ (a grid
+of project tiles, no feed). All sections share one set of templates and
+blog/assets/blog.css.
 
 Run from anywhere:  python3 blog/_build/build.py
 Needs one package:  python3 -m pip install markdown
@@ -18,6 +20,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import math
+import random
 import re
 import shutil
 import sys
@@ -39,11 +42,15 @@ WORDS_PER_MINUTE = 230
 STORIES_TITLE = "Stories"
 STORIES_LEDE = "Short fiction by Brandon George."
 
+PORTFOLIO_TITLE = "Portfolio"
+PORTFOLIO_LEDE = "Projects by Brandon George."
+
 BLOG_DIR = Path(__file__).resolve().parent.parent
 SITE_DIR = BLOG_DIR.parent
 GENERATOR = "brandonjgeo-blog"
-RESERVED = {"assets", "posts", "_build"}
+RESERVED = {"assets", "posts", "projects", "images", "_build"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+IMAGE_RE = re.compile(r"^images/[A-Za-z0-9._/-]+$")
 
 FONTS = (
     "https://fonts.googleapis.com/css2?"
@@ -70,23 +77,25 @@ class Section:
     """One list of pages built from a folder of Markdown files."""
 
     def __init__(self, *, name: str, title: str, lede: str, item: str, assets: str,
-                 other: tuple[str, str]):
+                 sources: str = "posts", feed: bool = True):
         self.name = name            # folder and URL: /<name>/
         self.title = title
         self.lede = lede
-        self.item = item            # "post" or "story", used in labels
+        self.item = item            # "post", "story" or "project", used in labels
         self.assets = assets        # path from this section's index to blog/assets/
-        self.other = other          # (label, folder) of the other section, for the footer
+        self.feed = feed            # whether it gets an RSS feed
         self.dir = SITE_DIR / name
-        self.sources = self.dir / "posts"
+        self.sources = self.dir / sources
         self.url = f"{SITE_URL}/{name}/"
 
 
 BLOG = Section(name="blog", title=BLOG_TITLE, lede=BLOG_LEDE, item="post",
-               assets="assets/", other=("Stories", "stories"))
+               assets="assets/")
 STORIES = Section(name="stories", title=STORIES_TITLE, lede=STORIES_LEDE, item="story",
-                  assets="../blog/assets/", other=("Blog", "blog"))
-SECTIONS = [BLOG, STORIES]
+                  assets="../blog/assets/")
+PORTFOLIO = Section(name="portfolio", title=PORTFOLIO_TITLE, lede=PORTFOLIO_LEDE, item="project",
+                    assets="../blog/assets/", sources="projects", feed=False)
+SECTIONS = [BLOG, STORIES, PORTFOLIO]
 
 
 # ---------------------------------------------------------------- parsing
@@ -106,6 +115,20 @@ class Post:
         except ValueError:
             fail(path, "needs a date like 2026-12-20 in its front matter.")
         self.draft = meta.get("draft", "").lower() in {"true", "yes", "1"}
+        # Project fields (portfolio only; ignored elsewhere).
+        self.tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+        self.year = meta.get("year") or str(self.date.year)
+        self.image = meta.get("image", "")
+        self.image_alt = meta.get("image_alt", "")
+        if self.image and not (self.image.startswith("https://") or IMAGE_RE.match(self.image)):
+            fail(path, "image should be a file in portfolio/images/ (like images/map.png) or an https:// address.")
+        self.links = []
+        for key, label in (("link", "Visit"), ("code", "Code")):
+            href = meta.get(key, "")
+            if href:
+                if not href.startswith(("https://", "http://")):
+                    fail(path, f"{key} should be a full address starting with https://")
+                self.links.append((label, href))
         md = markdown.Markdown(
             extensions=["extra", "smarty", "sane_lists"],
             output_format="html",
@@ -168,7 +191,12 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
          og_type: str = "website") -> str:
     """root is the relative path from this page back to the section's index (/blog/ or /stories/)."""
     assets = root + section.assets
-    other_label, other_dir = section.other
+    # Footer: every other section, then this section's feed if it has one.
+    links = "".join(f'<a href="{root}../{s.name}/">{s.title}</a>' for s in SECTIONS if s is not section)
+    if section.feed:
+        links += f'<a href="{root}feed.xml">RSS</a>'
+    feed_link = (f'<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(section.title)}" '
+                 f'href="{root}feed.xml">\n') if section.feed else ""
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -184,8 +212,7 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
 <link rel="canonical" href="{esc(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(section.title)}" href="{root}feed.xml">
-<link rel="icon" type="image/png" sizes="32x32" href="{root}../favicons/favicon-32x32.png">
+{feed_link}<link rel="icon" type="image/png" sizes="32x32" href="{root}../favicons/favicon-32x32.png">
 <link rel="apple-touch-icon" href="{root}../favicons/apple-touch-icon.png">
 {theme_boot()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,7 +235,7 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
 <footer class="site-footer">
   <div class="bar">
     <span>© {dt.date.today().year} {esc(AUTHOR)}</span>
-    <span class="links"><a href="{root}../{other_dir}/">{other_label}</a><a href="{root}feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+    <span class="links">{links}<a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
   </div>
 </footer>
 </body>
@@ -250,9 +277,114 @@ def render_story(post: Post) -> str:
     )
 
 
+def contour_art(seed: str) -> str:
+    # The picture on a tile that has no image: gold contour lines, like a
+    # topographic map, shaped by the project's slug so each tile differs.
+    rnd = random.Random(seed).random
+    w, ht = 320, 200
+    cx, cy = 70 + rnd() * 180, 50 + rnd() * 100
+    phases = [rnd() * math.tau for _ in range(3)]
+    amps = [0.10 + rnd() * 0.10, 0.05 + rnd() * 0.08, 0.03 + rnd() * 0.05]
+    paths = []
+    for ring in range(1, 10):
+        r0 = ring * 22
+        pts = []
+        for k in range(48):
+            a = k / 48 * math.tau
+            wob = 1 + sum(amp * math.sin((i + 2) * a + ph + ring * 0.35)
+                          for i, (amp, ph) in enumerate(zip(amps, phases)))
+            pts.append(f"{cx + math.cos(a) * r0 * wob * 1.25:.1f},{cy + math.sin(a) * r0 * wob:.1f}")
+        paths.append(f'<polygon points="{" ".join(pts)}"/>')
+    return (f'<svg class="tile-art" viewBox="0 0 {w} {ht}" preserveAspectRatio="xMidYMid slice" '
+            f'aria-hidden="true" focusable="false"><g>{"".join(paths)}</g></svg>')
+
+
+def project_meta(post: Post) -> str:
+    parts = [f"<span>{esc(post.year)}</span>"] + [f"<span>{esc(t)}</span>" for t in post.tags]
+    return '<span class="dot" aria-hidden="true">·</span>'.join(parts)
+
+
+def project_image(post: Post, prefix: str, cls: str, *, tile: bool) -> str:
+    src = post.image if post.image.startswith("https://") else prefix + post.image
+    # On a tile the title says what the project is, so the picture is decoration.
+    alt = "" if tile else post.image_alt
+    loading = ' loading="lazy"' if tile else ""
+    return f'<img class="{cls}" src="{esc(src)}" alt="{esc(alt)}"{loading} decoding="async">'
+
+
+def render_project(post: Post) -> str:
+    dek = f'\n    <p class="post-dek">{esc(post.description)}</p>' if post.description else ""
+    actions = ""
+    if post.links:
+        buttons = "".join(
+            f'<a class="project-link" href="{esc(href)}" rel="noopener">{label} <span aria-hidden="true">↗</span></a>'
+            for label, href in post.links
+        )
+        actions = f'\n    <p class="project-links">{buttons}</p>'
+    hero = f"\n  <figure class=\"project-hero\">{project_image(post, '../', 'project-img', tile=False)}</figure>" if post.image else ""
+    body = f"""<article class="post project">
+  <header class="post-header">
+    <h1 class="post-title">{esc(post.title)}</h1>{dek}
+    <div class="post-meta">
+      <span class="when">{project_meta(post)}</span>
+    </div>{actions}
+  </header>{hero}
+  <div class="prose">
+{post.html}
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All projects</a>
+  </footer>
+</article>"""
+    return page(
+        section=post.section,
+        title=f"{post.title} · {AUTHOR}",
+        description=post.description or post.section.lede,
+        canonical=post.url,
+        root="../",
+        body=body,
+        og_type="article",
+    )
+
+
+def render_project_grid(section: Section, posts: list[Post]) -> str:
+    # A grid of tiles: picture, year and tags, title, one-line summary.
+    if posts:
+        tiles = []
+        for p in posts:
+            art = project_image(p, "", "tile-img", tile=True) if p.image else contour_art(p.slug)
+            dek = f'\n          <p class="tile-dek">{esc(p.description)}</p>' if p.description else ""
+            tiles.append(f"""    <li class="tile">
+      <a href="{p.slug}/">
+        <div class="tile-media">{art}</div>
+        <div class="tile-body">
+          <p class="tile-meta">{project_meta(p)}</p>
+          <h2 class="tile-title">{esc(p.title)}</h2>{dek}
+        </div>
+      </a>
+    </li>""")
+        listing = '<ul class="tiles">\n' + "\n".join(tiles) + "\n  </ul>"
+    else:
+        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
+    body = f"""<section class="index portfolio-index">
+  <h1 class="works-title">{esc(section.title)}</h1>
+  {listing}
+</section>"""
+    return page(
+        section=section,
+        title=f"{section.title} · {AUTHOR}",
+        description=section.lede,
+        canonical=section.url,
+        root="",
+        body=body,
+    )
+
+
 def render_post(post: Post) -> str:
     if post.section is STORIES:
         return render_story(post)
+    if post.section is PORTFOLIO:
+        return render_project(post)
     section = post.section
     dek = f'\n    <p class="post-dek">{esc(post.description)}</p>' if post.description else ""
     body = f"""<article class="post">
@@ -305,6 +437,8 @@ def render_story_list(section: Section, posts: list[Post]) -> str:
 def render_index(section: Section, posts: list[Post]) -> str:
     if section is STORIES:
         return render_story_list(section, posts)
+    if section is PORTFOLIO:
+        return render_project_grid(section, posts)
     if posts:
         items = "\n".join(
             f"""    <li class="entry">
@@ -391,9 +525,10 @@ def build(section: Section) -> None:
     for p in live:
         write(section.dir / p.slug / "index.html", render_post(p))
     write(section.dir / "index.html", render_index(section, live))
-    write(section.dir / "feed.xml", render_feed(section, live))
+    if section.feed:
+        write(section.dir / "feed.xml", render_feed(section, live))
     drafts = len(posts) - len(live)
-    word = "stories" if section is STORIES else "posts"
+    word = {"post": "posts", "story": "stories", "project": "projects"}[section.item]
     print(f"{section.name}: {len(live)} {word} published" + (f", {drafts} draft(s) skipped" if drafts else ""))
 
 

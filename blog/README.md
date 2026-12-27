@@ -86,9 +86,46 @@ Give each chart its own `id` when a post has more than one. Figures, SVGs and ca
 
 Short fiction lives at <https://brandonjgeo.github.io/stories/>, built by the same script with the same look. Add a story the same way as a post, but in `stories/posts/`: `stories/posts/the-long-walk.md` is published at `/stories/the-long-walk/`. Front matter is the same (`title`, `date`, and optionally `description`, `draft` and `slug`). The `date` only sets the order, newest first; it isn't shown.
 
-The stories page is a plain list of titles, like an author's list of works, with no dates, summaries or reading times. A story page is set like a book: the title is centered, `description` (if you give one) appears under it as an italic subtitle, paragraphs run on with an indent instead of a blank gap, and a line with `* * *` (or `---`) marks a scene break. Stories have their own RSS feed at `/stories/feed.xml`, and the footer links the blog and stories to each other.
+The stories page is a plain list of titles, like an author's list of works, with no dates, summaries or reading times. A story page is set like a book: the title is centered, `description` (if you give one) appears under it as an italic subtitle, paragraphs run on with an indent instead of a blank gap, and a line with `* * *` (or `---`) marks a scene break. Stories have their own RSS feed at `/stories/feed.xml`.
 
 `stories/posts/the-surveyor.md` is a placeholder. Replace it with your first story, or add `draft: true` to hide it.
+
+## Portfolio
+
+Projects live at <https://brandonjgeo.github.io/portfolio/>, built by the same script with the same look. The page is a grid of tiles: one column on a phone, two on a tablet and three on a wide screen. Each tile opens a project page.
+
+Add a project as a Markdown file in `portfolio/projects/`: `portfolio/projects/field-mapper.md` is published at `/portfolio/field-mapper/`. The page itself is written like a blog post, with headings, images, charts and code.
+
+```markdown
+---
+title: Field mapper
+date: 2026-11-01
+description: One line shown on the tile and under the title.
+tags: Geospatial, Agentic AI
+image: images/field-mapper.png
+image_alt: A map of the survey area with routes drawn in gold
+link: https://example.com/field-mapper
+code: https://github.com/brandonjgeo/field-mapper
+---
+
+What the project was, what you built and what came of it.
+```
+
+| Field         | What it does                                                                 |
+| ------------- | ---------------------------------------------------------------------------- |
+| `title`, `date` | Needed. `date` sets the order, newest first.                               |
+| `description` | The one-line summary on the tile and under the title.                         |
+| `tags`        | Comma-separated topics, shown on the tile and the project page.              |
+| `year`        | What the tile shows as the year, like `2024 to 2025`. Defaults to the year of `date`. |
+| `image`       | A picture in `portfolio/images/`, or an `https://` address. Shown on the tile (cropped to 16:10) and at the top of the project page. Without one, the tile gets gold contour lines drawn from the project's address. |
+| `image_alt`   | A short description of the picture, for screen readers.                       |
+| `link`        | Adds a **Visit** button to the live project.                                  |
+| `code`        | Adds a **Code** button to its source.                                          |
+| `draft: true`, `slug` | Same as for posts.                                                     |
+
+The portfolio has no RSS feed. The footer on every page links the blog, stories and portfolio to each other.
+
+The three `sample-*.md` files in `portfolio/projects/` are placeholders. Replace them with real projects, or add `draft: true` to hide them.
 
 ## Build it yourself (optional)
 
@@ -105,10 +142,12 @@ Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the
 | -------------------------- | ---------------------------------------------------- |
 | `blog/posts/*.md`          | Your posts. The only files you need to edit.         |
 | `stories/posts/*.md`       | Your stories.                                        |
+| `portfolio/projects/*.md`  | Your projects. Pictures go in `portfolio/images/`.   |
 | `blog/_build/build.py`     | Turns posts into pages. Settings are at the top.     |
 | `blog/assets/`             | Styles (`blog.css`) and the light/dark toggle.       |
 | `blog/assets/data/`        | Data files for charts, refreshed by an Action.       |
 | `blog/index.html`, `blog/<slug>/`, `blog/feed.xml` | Generated. Don't edit by hand. |
 | `stories/index.html`, `stories/<slug>/`, `stories/feed.xml` | Generated. Don't edit by hand. |
+| `portfolio/index.html`, `portfolio/<slug>/` | Generated. Don't edit by hand. |
 
 The light/dark choice is kept in the reader's own browser. To open the blog in the reader's system theme instead of white, set `THEME_DEFAULT = "system"` in `build.py`.
