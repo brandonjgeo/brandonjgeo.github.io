@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="A green terminal prompt beside a map of the vault">
+<defs>
+  <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="v" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient>
+  <pattern id="s" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".35"/></pattern>
+</defs>
+<rect width="320" height="200" fill="#030a05"/>
+<g>
+  <rect x="30" y="54" width="104" height="4.5" rx="1" fill="#1f9a48" opacity="1"/>
+  <rect x="30" y="66" width="78" height="4.5" rx="1" fill="#1f9a48" opacity="0.7"/>
+  <rect x="30" y="78" width="96" height="4.5" rx="1" fill="#1f9a48" opacity="0.7"/>
+  <rect x="30" y="90" width="58" height="4.5" rx="1" fill="#1f9a48" opacity="0.7"/>
+  <rect x="30" y="102" width="88" height="4.5" rx="1" fill="#1f9a48" opacity="0.45"/>
+  <path d="M32 124 L54 138 L32 152" fill="none" stroke="#3dff7a" stroke-width="6" stroke-linecap="square" filter="url(#g)"/>
+  <rect x="64" y="147" width="26" height="6" fill="#3dff7a" filter="url(#g)"/>
+</g>
+<g>
+  <line x1="227.5" y1="161.5" x2="227.5" y2="120.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <line x1="227.5" y1="161.5" x2="268.5" y2="161.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <line x1="227.5" y1="161.5" x2="186.5" y2="161.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <line x1="268.5" y1="161.5" x2="268.5" y2="120.5" stroke="#1f9a48" stroke-width="2.6" opacity=".55"/>
+  <line x1="268.5" y1="120.5" x2="227.5" y2="120.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <line x1="227.5" y1="120.5" x2="227.5" y2="79.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <line x1="227.5" y1="79.5" x2="227.5" y2="38.5" stroke="#3dff7a" stroke-width="2.6" filter="url(#g)"/>
+  <rect x="210.7" y="21.7" width="33.6" height="33.6" rx="3" fill="#07140b" stroke="#3dff7a" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <rect x="210.7" y="62.7" width="33.6" height="33.6" rx="3" fill="#0f3d20" stroke="#b6ffcb" stroke-width="1.4" filter="url(#g2)"/>
+  <rect x="210.7" y="103.7" width="33.6" height="33.6" rx="3" fill="#0a2414" stroke="#1f9a48" stroke-width="1.4"/>
+  <rect x="251.7" y="103.7" width="33.6" height="33.6" rx="3" fill="#07140b" stroke="#0f4523" stroke-width="1.4"/>
+  <rect x="169.7" y="144.7" width="33.6" height="33.6" rx="3" fill="#0a2414" stroke="#1f9a48" stroke-width="1.4"/>
+  <rect x="210.7" y="144.7" width="33.6" height="33.6" rx="3" fill="#0a2414" stroke="#1f9a48" stroke-width="1.4"/>
+  <rect x="251.7" y="144.7" width="33.6" height="33.6" rx="3" fill="#07140b" stroke="#0f4523" stroke-width="1.4"/>
+  <circle cx="237.8" cy="69.2" r="2.6" fill="#b6ffcb" filter="url(#g)"/>
+</g>
+<rect width="320" height="200" fill="url(#s)"/>
+<rect width="320" height="200" fill="url(#v)"/>
+</svg>
