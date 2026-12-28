@@ -378,9 +378,46 @@ a { color: inherit; }
 .project-link:hover { color: var(--accent); border-color: var(--gold); }
 .project-hero { margin: 0 0 44px; }
 .project-img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.prose .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.prose .table-scroll table { min-width: 560px; }
-.prose td.num, .prose th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A results table. On a wide screen it's an ordinary table; on a phone each
+   row becomes its own card, with the column name beside each value. */
+.prose .stack-table caption {
+  caption-side: bottom; margin-top: 0.6em;
+  font-size: 14px; color: var(--muted); text-align: center;
+}
+.prose .stack-table th[scope="row"] { font-weight: 600; color: var(--heading); }
+.prose .stack-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.prose .stack-table thead .num { vertical-align: bottom; }
+.prose .stack-table tr.total th, .prose .stack-table tr.total td {
+  border-top: 2px solid var(--line); font-weight: 600; color: var(--heading);
+}
+@media (max-width: 700px) {
+  .prose .stack-table, .prose .stack-table tbody, .prose .stack-table tr,
+  .prose .stack-table th, .prose .stack-table td { display: block; width: 100%; }
+  .prose .stack-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .prose .stack-table caption { display: block; margin: 0 0 12px; text-align: left; }
+  .prose .stack-table tr {
+    margin: 0 0 12px; padding: 4px 16px;
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .prose .stack-table tr.total { border-color: var(--gold); }
+  .prose .stack-table th[scope="row"] {
+    padding: 10px 0 8px; border-bottom: 1px solid var(--line);
+    font-family: var(--serif-display); font-size: 18px;
+  }
+  .prose .stack-table td {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 7px 0; border-bottom: 1px solid var(--line);
+  }
+  .prose .stack-table tr td:last-child { border-bottom: 0; }
+  .prose .stack-table td::before {
+    content: attr(data-label);
+    color: var(--muted); font-weight: 400; text-align: left;
+  }
+  .prose .stack-table tr.total th, .prose .stack-table tr.total td { border-top: 0; }
+}
 
 .post-end { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .back { font-size: 15px; color: var(--muted); text-decoration: none; }
