@@ -1,10 +1,10 @@
 ---
 title: Hello, world
-date: 2026-12-20
-description: A first post to start the blog, and a quick look at how posts are formatted here.
+date: 2027-01-01
+description: A first post for the new year, and what this blog will be about.
 ---
 
-This is the first post on the blog. It lives in one Markdown file, `blog/posts/hello-world.md`, and the file name becomes its address: **/blog/hello-world/**.
+Happy New Year, and welcome. This is the first post here, and the first day of 2027 felt like the right day to start.
 
 ## What I'll write about
 
@@ -16,17 +16,10 @@ Mostly the things I spend my days on:
 
 > Writing is how I find out what I actually think.
 
-## How a post is put together
+## Why start now
 
-Headings, lists, quotes, links like [my GitHub](https://github.com/brandonjgeo) and code all come straight from Markdown:
-
-```python
-import geopandas as gpd
-
-parcels = gpd.read_file("parcels.geojson")
-print(parcels.area.describe())
-```
+A new year is a good excuse to start a habit. I want a place to think out loud, share what I'm building and keep track of what I learn along the way. Some posts will be short notes and some will go deeper.
 
 ---
 
-That's it for now. More soon.
+That's it for now. Here's to a good year, and more soon.

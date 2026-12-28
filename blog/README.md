@@ -26,6 +26,7 @@ That works from the GitHub website too: open `blog/posts/`, choose **Add file â†
 | Field         | What it does                                                      |
 | ------------- | ----------------------------------------------------------------- |
 | `draft: true` | Keeps the post off the site until you remove the line.            |
+| future `date` | Holds the post back until that day starts in Los Angeles time.    |
 | `slug: name`  | Sets the address yourself instead of using the file name.         |
 
 ### Images

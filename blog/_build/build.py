@@ -25,6 +25,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import markdown
 
@@ -38,6 +39,9 @@ BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
 # "system" follows the reader's device setting instead.
 THEME_DEFAULT = "light"
 WORDS_PER_MINUTE = 230
+# A post dated in the future stays off the site until that day starts here.
+# The Build blog Action also runs on a schedule so it goes live by itself.
+TIME_ZONE = "America/Los_Angeles"
 
 STORIES_TITLE = "Stories"
 STORIES_LEDE = "Short fiction by Brandon George."
@@ -517,9 +521,12 @@ def build(section: Section) -> None:
         if p.slug in seen:
             fail(p.source, f"uses the same URL as {seen[p.slug].name}.")
         seen[p.slug] = p.source
-    live = sorted((p for p in posts if not p.draft), key=lambda p: (p.date, p.title), reverse=True)
+    today = dt.datetime.now(ZoneInfo(TIME_ZONE)).date()
+    live = sorted((p for p in posts if not p.draft and p.date <= today),
+                  key=lambda p: (p.date, p.title), reverse=True)
 
-    # Remove pages for posts that were deleted, renamed or turned into drafts.
+    # Remove pages for posts that were deleted, renamed, turned into drafts
+    # or moved to a later date.
     # Only folders this script made are touched.
     keep = {p.slug for p in live}
     section.dir.mkdir(exist_ok=True)
@@ -535,9 +542,12 @@ def build(section: Section) -> None:
     write(section.dir / "index.html", render_index(section, live))
     if section.feed:
         write(section.dir / "feed.xml", render_feed(section, live))
-    drafts = len(posts) - len(live)
+    drafts = sum(p.draft for p in posts)
+    later = sorted(p.date.isoformat() for p in posts if not p.draft and p.date > today)
     word = {"post": "posts", "story": "stories", "project": "projects"}[section.item]
-    print(f"{section.name}: {len(live)} {word} published" + (f", {drafts} draft(s) skipped" if drafts else ""))
+    print(f"{section.name}: {len(live)} {word} published"
+          + (f", {drafts} draft(s) skipped" if drafts else "")
+          + (f", {len(later)} waiting for {', '.join(later)}" if later else ""))
 
 
 def main() -> None:
