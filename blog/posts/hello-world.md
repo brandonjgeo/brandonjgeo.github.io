@@ -18,14 +18,7 @@ Mostly the things I spend my days on:
 
 ## Why start now
 
-A new year is a good excuse to start a habit. I want a place to think out loud, share what I'm building and keep track of what I learn along the way. Some posts will be short notes and some will go deeper. Plenty will have code or maps in them, like this:
-
-```python
-import geopandas as gpd
-
-parcels = gpd.read_file("parcels.geojson")
-print(parcels.area.describe())
-```
+A new year is a good excuse to start a habit. I want a place to think out loud, share what I'm building and keep track of what I learn along the way. Some posts will be short notes and some will go deeper.
 
 ---
 
