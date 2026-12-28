@@ -23,7 +23,7 @@ GIS Pro is a ChatGPT plugin built to help GIS analysts and enthusiasts do more w
 
 ## How it has grown
 
-GIS Pro launched with the GPT Store in 2023, and I've kept improving it from what users report:
+GIS Pro has been live since 2023, and I've kept improving it from what users report:
 
 - **More capable:** support for more programming libraries, clearer conversation starters, and fixes to error handling that users had reported.
 - **Easier to start:** an updated description, conversation starters and links.
