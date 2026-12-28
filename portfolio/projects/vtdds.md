@@ -1,5 +1,5 @@
 ---
-title: Vault Technologies' Disaster Defense Simulation
+title: Vault Technologies Disaster Defense Simulation
 date: 2026-12-28
 year: 2026
 description: My 2018 C++ text adventure, rebuilt as a browser game about escaping a vault in the middle of a disaster.
