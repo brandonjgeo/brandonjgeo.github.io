@@ -152,4 +152,4 @@ Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the
 | `stories/index.html`, `stories/<slug>/`, `stories/feed.xml` | Generated. Don't edit by hand. |
 | `portfolio/index.html`, `portfolio/<slug>/` | Generated. Don't edit by hand. |
 
-The light/dark choice is kept in the reader's own browser. To open the blog in the reader's system theme instead of white, set `THEME_DEFAULT = "system"` in `build.py`.
+The blog, stories and portfolio open in dark mode. A reader's light/dark choice is kept in their own browser. To open on the white page instead, set `THEME_DEFAULT = "light"` in `build.py`, or `"system"` to follow the reader's device setting.

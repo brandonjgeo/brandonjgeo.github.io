@@ -35,9 +35,12 @@ AUTHOR = "Brandon George"
 BLOG_TITLE = "Blog"
 # Not shown on the page; used for search results, link previews and the RSS feed.
 BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
-# "light" opens every reader on the white page until they flip the toggle.
-# "system" follows the reader's device setting instead.
-THEME_DEFAULT = "light"
+# "dark" opens every reader on the navy page until they flip the toggle.
+# "light" opens on the white page instead, and "system" follows the reader's
+# device setting. A reader who has flipped the toggle keeps their own choice.
+THEME_DEFAULT = "dark"
+# The theme written into the page itself, for readers with JavaScript off.
+STATIC_THEME = "light" if THEME_DEFAULT == "system" else THEME_DEFAULT
 WORDS_PER_MINUTE = 230
 # A post dated in the future stays off the site until that day starts here.
 # The Build blog Action also runs on a schedule so it goes live by itself.
@@ -192,8 +195,8 @@ def theme_boot() -> str:
     return (
         "<script>(function(){var d=" + repr(THEME_DEFAULT) + ",t;"
         "try{t=localStorage.getItem('blog-theme')}catch(e){}"
-        "if(t!=='light'&&t!=='dark'){t=d==='system'&&window.matchMedia&&"
-        "matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}"
+        "if(t!=='light'&&t!=='dark'){t=d==='system'?(window.matchMedia&&"
+        "matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d}"
         "document.documentElement.setAttribute('data-theme',t)})();</script>"
     )
 
@@ -209,7 +212,7 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
     feed_link = (f'<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(section.title)}" '
                  f'href="{root}feed.xml">\n') if section.feed else ""
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="{STATIC_THEME}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -217,7 +220,7 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="{'#08111e' if STATIC_THEME == 'dark' else '#ffffff'}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
@@ -237,7 +240,7 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="{root}">{esc(AUTHOR)}</a>
-    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">{ICON_MOON}{ICON_SUN}</button>
+    <button class="theme-toggle" type="button" aria-label="Switch to {'light' if STATIC_THEME == 'dark' else 'dark'} mode" aria-pressed="{'true' if STATIC_THEME == 'dark' else 'false'}">{ICON_MOON}{ICON_SUN}</button>
   </div>
 </header>
 <main id="main">
