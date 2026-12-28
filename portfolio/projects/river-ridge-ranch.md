@@ -76,19 +76,18 @@ I worked in a team to automate processes of the carbon sequestration report usin
 
 With every measurement joined into one dataset, we had biomass parameters for 970 trees at a combined accuracy of 71 percent, and ran the report in i-Tree Eco.
 
-<div class="table-scroll">
-<table>
+<table class="stack-table">
+<caption>Carbon sequestration report for Gary's Swath, by species</caption>
 <thead>
-<tr><th>Species</th><th class="num">Trees</th><th class="num">Carbon stored (tons)</th><th class="num">Sequestered (tons/yr)</th><th class="num">Sequestered ($/yr)</th><th class="num">Structural value ($)</th></tr>
+<tr><th scope="col">Species</th><th scope="col" class="num">Trees</th><th scope="col" class="num">Carbon stored (tons)</th><th scope="col" class="num">Sequestered (tons/yr)</th><th scope="col" class="num">Sequestered ($/yr)</th><th scope="col" class="num">Structural value ($)</th></tr>
 </thead>
 <tbody>
-<tr><td>California buckeye</td><td class="num">230</td><td class="num">128.23</td><td class="num">2.12</td><td class="num">360.97</td><td class="num">590,049.32</td></tr>
-<tr><td>Blue oak</td><td class="num">407</td><td class="num">95.76</td><td class="num">3.81</td><td class="num">649.02</td><td class="num">1,300,961.76</td></tr>
-<tr><td>Live oak</td><td class="num">333</td><td class="num">139.80</td><td class="num">7.50</td><td class="num">1,278.64</td><td class="num">1,299,939.83</td></tr>
-<tr><th>Total</th><th class="num">970</th><th class="num">363.79</th><th class="num">13.42</th><th class="num">2,288.63</th><th class="num">3,190,950.91</th></tr>
+<tr><th scope="row">California buckeye</th><td class="num" data-label="Trees">230</td><td class="num" data-label="Carbon stored (tons)">128.23</td><td class="num" data-label="Sequestered (tons/yr)">2.12</td><td class="num" data-label="Sequestered ($/yr)">360.97</td><td class="num" data-label="Structural value ($)">590,049.32</td></tr>
+<tr><th scope="row">Blue oak</th><td class="num" data-label="Trees">407</td><td class="num" data-label="Carbon stored (tons)">95.76</td><td class="num" data-label="Sequestered (tons/yr)">3.81</td><td class="num" data-label="Sequestered ($/yr)">649.02</td><td class="num" data-label="Structural value ($)">1,300,961.76</td></tr>
+<tr><th scope="row">Live oak</th><td class="num" data-label="Trees">333</td><td class="num" data-label="Carbon stored (tons)">139.80</td><td class="num" data-label="Sequestered (tons/yr)">7.50</td><td class="num" data-label="Sequestered ($/yr)">1,278.64</td><td class="num" data-label="Structural value ($)">1,299,939.83</td></tr>
+<tr class="total"><th scope="row">Total</th><td class="num" data-label="Trees">970</td><td class="num" data-label="Carbon stored (tons)">363.79</td><td class="num" data-label="Sequestered (tons/yr)">13.42</td><td class="num" data-label="Sequestered ($/yr)">2,288.63</td><td class="num" data-label="Structural value ($)">3,190,950.91</td></tr>
 </tbody>
 </table>
-</div>
 
 Gary's Swath sequesters an estimated 13.42 tons of carbon a year (about $2,290 a year) and stores about 364 tons (about $62,000), with live oak the best overall species for carbon sequestration. Counting structural value, pollution removal and avoided runoff, the trees' environmental benefits come to over $3 million. About half of the area surveyed was grass and herbaceous cover, so the carbon the ranch holds should grow as the oak woodland recovers from decades of grazing.
 
