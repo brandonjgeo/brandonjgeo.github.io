@@ -4,7 +4,7 @@ date: 2026-12-28
 year: 2026
 description: My 2018 C++ text adventure, rebuilt as a browser game about escaping a vault in the middle of a disaster.
 tags: Game, JavaScript, C++
-image: images/vtdss-tile.svg
+image: images/vtdds-tile.svg
 hero: none
 link: https://brandonjgeo.github.io/VTDDS/
 link_label: Play it
