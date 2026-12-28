@@ -24,7 +24,7 @@ More than ten years ago I wrote a line for a college startup magazine, and it st
 
 <figure class="pull-quote">
 <blockquote><p>There&rsquo;s always a better tomorrow waiting for you to make it happen.</p></blockquote>
-<figcaption>Brandon George, for a college startup magazine</figcaption>
+<figcaption>Brandon George</figcaption>
 </figure>
 
 ---
