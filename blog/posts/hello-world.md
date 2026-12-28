@@ -20,6 +20,13 @@ Mostly the things I spend my days on:
 
 A new year is a good excuse to start a habit. I want a place to think out loud, share what I'm building and keep track of what I learn along the way. Some posts will be short notes and some will go deeper.
 
+More than ten years ago I wrote a line for a college startup magazine, and it still fits a first day:
+
+<figure class="pull-quote">
+<blockquote><p>There&rsquo;s always a better tomorrow waiting for you to make it happen.</p></blockquote>
+<figcaption>Brandon George</figcaption>
+</figure>
+
 ---
 
 That's it for now. Here's to a good year, and more soon.
