@@ -6,9 +6,9 @@ description: My 2018 C++ text adventure, rebuilt as a browser game about escapin
 tags: Game, JavaScript, C++
 image: images/vtdss-tile.svg
 hero: none
-link: https://brandonjgeo.github.io/VTDSS/
+link: https://brandonjgeo.github.io/VTDDS/
 link_label: Play it
-code: https://github.com/brandonjgeo/VTDSS
+code: https://github.com/brandonjgeo/VTDDS
 ---
 
 The vault has been breached and creatures are flooding in. Your goal is to get out alive, room by room, with as many supplies as you can carry.
