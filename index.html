@@ -202,7 +202,7 @@
   <p>Hello, in eight languages. I'm Brandon. Brandon George, Geospatial Scientist. Master's in GIS, CSU Long Beach.</p>
   <p>Leading geospatial: program lead for a U.S. Army Corps of Engineers district.</p>
   <p>Enterprise geospatial, raw data to decisions: data, imagery, analysis, decisions. ArcGIS Enterprise, Online and Pro; Python and admin notebooks.</p>
-  <p>Agentic AI: question, fetch imagery, classify, analyze, verify, answer. Days of work, now multi-step spatial analysis, automated. Built GIS Pro, a GIS assistant on the GPT Store: 25,000+ conversations, 500+ reviews.</p>
+  <p>Agentic AI: question, fetch imagery, classify, analyze, verify, answer. Days of work, now multi-step spatial analysis, automated. Built GIS Pro, a GIS assistant on the GPT Store: 50,000+ conversations, 500+ reviews.</p>
   <p>Enterprise AI teams can act on: from emerging tools to capability.</p>
   <p>Leading USACE's agentic AI sub-community of practice. Influence across lines, not down a chain of command. USACE leadership development programs.</p>
   <p>Focus: AI. Agentic AI. Enterprise AI. Leadership. Geospatial program, with remote sensing and an Army-authorized sUAS role. Enterprise geospatial. Featured at the Esri Federal GIS Conference, February 2026. Mentor: capability that outlasts any single project.</p>
@@ -1099,10 +1099,10 @@ function aiB(lt) {
     const ea = -Math.PI / 2 + TAU * p;
     ctx.fillStyle = rgba(AMB); ctx.beginPath(); ctx.arc(R.cx + Math.cos(ea) * R.R, R.cy + Math.sin(ea) * R.R, Math.max(4, R.R * .045), 0, TAU); ctx.fill();
   }
-  const ns = fitSize('25,000+', 'serif', 500, false, R.R * 1.45, R.R * .62);
-  font(ns, 'serif', 500); const fw = ctx.measureText('25,000+').width;
+  const ns = fitSize('50,000+', 'serif', 500, false, R.R * 1.45, R.R * .62);
+  font(ns, 'serif', 500); const fw = ctx.measureText('50,000+').width;
   ctx.fillStyle = rgba(INK);
-  riseLine(Math.round(25000 * p).toLocaleString('en-US') + '+', R.cx + fw / 2, R.cy + ns * .3, lt, { size: ns, dur: .45, align: 'right' });
+  riseLine(Math.round(50000 * p).toLocaleString('en-US') + '+', R.cx + fw / 2, R.cy + ns * .3, lt, { size: ns, dur: .45, align: 'right' });
   label('CONVERSATIONS', R.cx, R.cy + ns * .3 + LBL * 2.5, { align: 'center', color: rgba(INK, .6 * inv(.15, .4, lt)) });
   const l1 = 'Built GIS Pro,', l2 = 'a GIS assistant.';
   let sz, x = MX, y;
