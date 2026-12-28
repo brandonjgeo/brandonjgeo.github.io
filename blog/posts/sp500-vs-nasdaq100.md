@@ -1,6 +1,7 @@
 ---
 title: S&P 500 vs Nasdaq-100, five years
 date: 2026-12-20
+draft: true
 description: How the two indexes have grown over the last five years, on a chart that updates itself each weekday.
 ---
 

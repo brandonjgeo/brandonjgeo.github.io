@@ -3,6 +3,8 @@ name: Build blog
 # Turns blog/posts/*.md, stories/posts/*.md and portfolio/projects/*.md into
 # HTML pages and commits them, so a new post, story or project only needs a
 # Markdown file. Touches nothing outside blog/, stories/ and portfolio/.
+# A post with a future date waits until that day; the schedule below
+# rebuilds the site so it appears without a new commit.
 on:
   push:
     branches: [main]
@@ -11,6 +13,11 @@ on:
       - "stories/posts/**"
       - "portfolio/projects/**"
       - "blog/_build/**"
+  # Twice a day, so a post dated in the future goes live on its date.
+  # 08:11 UTC is just after midnight in Los Angeles (00:11 PST). GitHub can
+  # start scheduled runs late, so the second run is a backup.
+  schedule:
+    - cron: "11 8,14 * * *"
   workflow_dispatch:
 
 permissions:
