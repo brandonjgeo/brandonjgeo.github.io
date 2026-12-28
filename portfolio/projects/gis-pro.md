@@ -2,14 +2,16 @@
 title: GIS Pro
 date: 2024-01-07
 year: 2024
-description: A GIS assistant I built for ChatGPT, with over 500 reviews at 4.3 stars and 50,000 conversations.
+description: A GIS assistant plugin I built for ChatGPT, with over 500 reviews at 4.3 stars and 50,000 conversations.
 tags: Generative AI, GIS, Python
+image: images/gis-pro-logo.png
+hero: none
 link: https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro
 link_label: Try it in ChatGPT
 code: https://github.com/brandonjgeo/GIS-Pro
 ---
 
-GIS Pro is a custom GPT in the ChatGPT store, built to help GIS analysts and enthusiasts do more with their GIS work, from basic mapping to advanced spatial analysis. People have used it in over 50,000 conversations and left over 500 reviews, averaging 4.3 stars.
+GIS Pro is a ChatGPT plugin built to help GIS analysts and enthusiasts do more with their GIS work, from basic mapping to advanced spatial analysis. People have used it in over 50,000 conversations and left over 500 reviews, averaging 4.3 stars.
 
 ## What it does
 
