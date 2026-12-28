@@ -378,6 +378,9 @@ a { color: inherit; }
 .project-link:hover { color: var(--accent); border-color: var(--gold); }
 .project-hero { margin: 0 0 44px; }
 .project-img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.prose .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.prose .table-scroll table { min-width: 560px; }
+.prose td.num, .prose th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .post-end { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .back { font-size: 15px; color: var(--muted); text-decoration: none; }
