@@ -1,6 +1,6 @@
 ---
 title: Hello, world
-date: 2027-01-01
+date: 2026-12-30
 description: A first post for the new year, and what this blog will be about.
 ---
 
