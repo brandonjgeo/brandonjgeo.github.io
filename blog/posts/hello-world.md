@@ -4,7 +4,7 @@ date: 2026-12-30
 description: A first post for the new year, and what this blog will be about.
 ---
 
-Happy New Year, and welcome. This is the first post here, and the first day of 2027 felt like the right day to start.
+Welcome. This is the first post here, going up just before 2027.
 
 ## What I'll write about
 
