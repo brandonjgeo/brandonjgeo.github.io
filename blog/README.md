@@ -121,6 +121,7 @@ What the project was, what you built and what came of it.
 | `image`       | A picture in `portfolio/images/`, or an `https://` address. Shown on the tile (cropped to 16:10) and at the top of the project page. Without one, the tile gets gold contour lines drawn from the project's address. |
 | `image_alt`   | A short description of the picture, for screen readers.                       |
 | `hero`, `hero_alt` | A different picture for the top of the project page, or `hero: none` for none there. |
+| `post`        | Adds a **Read the story** button, for a blog post about the project. Use its full address, like `https://brandonjgeo.github.io/blog/my-post/`. |
 | `link`        | Adds a **Visit** button to the live project.                                  |
 | `link_label`  | Renames the **Visit** button, like `View story map`.                          |
 | `paper`       | Adds a **Paper** button, for a paper or report about the project.             |
