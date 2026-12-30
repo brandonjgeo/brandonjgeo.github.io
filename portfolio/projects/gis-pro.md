@@ -1,5 +1,5 @@
 ---
-title: GIS Pro
+title: GIS Pro Desktop & Enterprise
 date: 2023-11-06
 year: 2023 to now
 description: A GIS assistant I built as a custom GPT, used in over 50,000 conversations, that now runs in ChatGPT, Gemini and Claude. A desktop and enterprise GIS comes next.
