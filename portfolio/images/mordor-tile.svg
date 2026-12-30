@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="The Mordor mark beside a chat window with Chat, Plan and Agent modes">
+<defs>
+  <radialGradient id="glow" cx="76%" cy="50%" r="45%"><stop offset="0%" stop-color="#8AB4F8" stop-opacity=".16"/><stop offset="100%" stop-color="#8AB4F8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="320" height="200" fill="#0B0D11"/>
+<rect width="320" height="200" fill="url(#glow)"/>
+<!-- chat window -->
+<rect x="22" y="30" width="160" height="140" rx="10" fill="#14171D" stroke="#FFFFFF" stroke-opacity=".1"/>
+<rect x="22" y="30" width="160" height="18" rx="10" fill="#1A1E26"/>
+<rect x="22" y="40" width="160" height="8" fill="#1A1E26"/>
+<circle cx="33" cy="39" r="2.6" fill="#6E7687"/><circle cx="42" cy="39" r="2.6" fill="#6E7687"/><circle cx="51" cy="39" r="2.6" fill="#6E7687"/>
+<!-- user bubble -->
+<rect x="96" y="58" width="76" height="16" rx="8" fill="#8AB4F8" opacity=".9"/>
+<!-- reply -->
+<rect x="32" y="82" width="104" height="5" rx="2.5" fill="#A3AABA" opacity=".8"/>
+<rect x="32" y="92" width="88" height="5" rx="2.5" fill="#A3AABA" opacity=".55"/>
+<!-- tool call card -->
+<rect x="32" y="103" width="112" height="20" rx="5" fill="#1A1E26" stroke="#8AB4F8" stroke-opacity=".35"/>
+<circle cx="41" cy="113" r="3" fill="#6DD58C"/>
+<rect x="49" y="110.5" width="62" height="5" rx="2.5" fill="#6E7687"/>
+<!-- composer -->
+<rect x="30" y="134" width="144" height="28" rx="7" fill="#0F1115" stroke="#FFFFFF" stroke-opacity=".1"/>
+<rect x="36" y="140" width="24" height="9" rx="4.5" fill="#232833"/>
+<rect x="63" y="140" width="22" height="9" rx="4.5" fill="#232833"/>
+<rect x="88" y="140" width="28" height="9" rx="4.5" fill="#8AB4F8" opacity=".9"/>
+<rect x="36" y="153" width="70" height="4" rx="2" fill="#6E7687" opacity=".6"/>
+<!-- Mordor mark -->
+<g transform="translate(246 100) scale(.78)" fill="#FFFFFF">
+  <ellipse cx="0" cy="0" rx="34.9" ry="36" fill="none" stroke="#FFFFFF" stroke-width="13"/>
+  <path transform="translate(-4 0)" d="M-67.8 0 L-49.5 -44.3 L-37.8 -38 L-53.5 0 L-37.8 38 L-49.5 44.3 Z"/>
+  <path transform="translate(4 0) scale(-1 1)" d="M-67.8 0 L-49.5 -44.3 L-37.8 -38 L-53.5 0 L-37.8 38 L-49.5 44.3 Z"/>
+</g>
+</svg>
