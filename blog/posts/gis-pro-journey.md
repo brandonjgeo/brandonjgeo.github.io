@@ -1,7 +1,6 @@
 ---
 title: Map the world you want
 date: 2026-12-30
-draft: true
 description: How GIS Pro grew from a custom GPT into a skill for ChatGPT, Gemini and Claude, and then into GIS Pro Desktop and GIS Pro Enterprise.
 ---
 
