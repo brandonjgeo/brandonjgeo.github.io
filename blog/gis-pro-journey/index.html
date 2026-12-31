@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="brandonjgeo-blog">
+<title>Map the world you want · Brandon George</title>
+<meta name="description" content="How GIS Pro grew from a custom GPT into a skill for ChatGPT, Gemini and Claude, and then into GIS Pro Desktop and GIS Pro Enterprise.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#08111e">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Map the world you want · Brandon George">
+<meta property="og:description" content="How GIS Pro grew from a custom GPT into a skill for ChatGPT, Gemini and Claude, and then into GIS Pro Desktop and GIS Pro Enterprise.">
+<meta property="og:url" content="https://brandonjgeo.github.io/blog/gis-pro-journey/">
+<link rel="canonical" href="https://brandonjgeo.github.io/blog/gis-pro-journey/">
+<link rel="alternate" type="application/rss+xml" title="Brandon George · Blog" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../../favicons/apple-touch-icon.png">
+<script>(function(){var d='dark',t;try{t=localStorage.getItem('blog-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=d==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/blog.css">
+<script src="../assets/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../">Brandon George</a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <header class="post-header">
+    <h1 class="post-title">Map the world you want</h1>
+    <p class="post-dek">How GIS Pro grew from a custom GPT into a skill for ChatGPT, Gemini and Claude, and then into GIS Pro Desktop and GIS Pro Enterprise.</p>
+    <div class="post-meta">
+      <span class="byline">Brandon George</span>
+      <span class="when"><time datetime="2026-12-30">Dec 30, 2026</time><span class="dot" aria-hidden="true">·</span><span>6 min read</span></span>
+    </div>
+  </header>
+  <div class="prose">
+<p>A few years ago, in a job interview, I was asked what my contributions to the field were. I gave an answer about the projects I&rsquo;d worked on and the teams I&rsquo;d been part of. But the question stayed with me long after the interview ended, because the honest answer was that my contributions to GIS as a field were very small, maybe none at all. I had used the tools well. I hadn&rsquo;t given much back to the people who use them.</p>
+<p>GIS Pro is the closest thing I have to a better answer. This is the story of how it got here.</p>
+<h2>It started as a custom GPT</h2>
+<p>At the start of 2024, I released GIS Pro as a custom GPT in ChatGPT: a set of instructions with a name, shared with anyone who wanted to use it. I built it for the people I work alongside every day, GIS analysts and anyone else trying to get more out of their maps.</p>
+<p>GIS Pro helps with everything from a first map to advanced spatial analysis, and it writes, explains and debugs the Python that so much GIS work depends on, from ArcPy to GDAL and GeoPandas. When a question is unclear, it asks before it answers.</p>
+<p>People used it. GIS Pro has been part of more than 50,000 conversations and has over 500 reviews, averaging 4.3 stars. Almost every update through 2024 came from what users told me:</p>
+<ul>
+<li><strong>More to work with:</strong> support for more Python libraries and clearer conversation starters.</li>
+<li><strong>Fewer errors:</strong> fixes to error handling that users reported.</li>
+<li><strong>Shorter answers:</strong> less text after each reply, after users said the extra text got in the way.</li>
+</ul>
+<p>I even hid a small easter egg in it, which I&rsquo;ll leave for you to find.</p>
+<h2>A custom GPT was really a skill</h2>
+<p>What I didn&rsquo;t see at the time was that the valuable part of GIS Pro was never ChatGPT itself. It was the instructions: how to think through a GIS problem, which tool fits which job, and what good ArcPy, PyQGIS and GDAL code looks like. Today we call that a skill, and there is now an open format for skills that many AI assistants can read.</p>
+<p>So this month GIS Pro grew past one app. The same instructions ran as:</p>
+<ul>
+<li><strong>A custom GPT</strong> in ChatGPT, where it started.</li>
+<li><strong>A gem</strong> in the Gemini app.</li>
+<li><strong>A plugin</strong> for Claude and Claude Code.</li>
+</ul>
+<p>That was one GIS Pro, wherever you already worked. But a skill can only tell you how to run an analysis. It can&rsquo;t run it for you, and closing that gap is what came next.</p>
+<h2>GIS Pro Desktop</h2>
+<p><a href="https://github.com/brandonjgeo/GIS-Pro">GIS Pro Desktop</a> is a desktop GIS for the everyday work people do in ArcGIS Pro and QGIS. Version 0.1.0 came out this week as a working prototype for Windows 10 and 11, and a build for Apple Silicon Macs is on the way.</p>
+<p>It already covers a lot of ground. It opens almost any vector, raster, lidar or database format, has more than a hundred geoprocessing tools, edits features (including COGO from survey bearings and distances), designs print layouts, and works in 2D, 3D or on a globe. It also has GeoAI tools for classifying imagery and finding clusters and outliers.</p>
+<p>What makes it different is the agent built into it. You describe the work you need, and the agent plans the steps with GIS Pro&rsquo;s own tools, runs them and reports back with charts and tables. It doesn&rsquo;t stop at the analysis: it can symbolize and label the layers, set the basemap and lay out a map ready to print. It can also clean up data and make it follow your standards, and turn a repeatable job into a pipeline that runs on a schedule.</p>
+<p>I built it around a few rules I won&rsquo;t bend on:</p>
+<ul>
+<li><strong>You stay in charge.</strong> By default, every plan waits for you to press Run plan, and the agent always asks before steps that change existing data.</li>
+<li><strong>Nothing is overwritten.</strong> Results arrive as new layers, and Undo takes any step back, whoever took it.</li>
+<li><strong>Every step can be rerun.</strong> Each one lands in History as Python, so a whole session can be saved as a script.</li>
+<li><strong>You choose the model, or none.</strong> Nothing leaves your computer until you pick a provider: Claude, OpenAI, Gemini and many others, a model running on your own machine, or a built-in planner that works fully offline.</li>
+</ul>
+<p>The skill didn&rsquo;t go away. It lives on inside the desktop app as the agent&rsquo;s GIS expertise. The same tools are also offered to other AI assistants through the Model Context Protocol, and to Python through gpropy, a library that can run every tool in the app.</p>
+<h2>GIS Pro Enterprise</h2>
+<p>A map is only useful if people can see it. <a href="https://github.com/brandonjgeo/GIS-Pro/blob/main/enterprise/README.md">GIS Pro Enterprise</a> is the web side of GIS Pro, for sharing work with a team or the public. It makes web maps, stories, dashboards, portfolios and field apps for collecting data on a phone, and every page works on phones and tablets.</p>
+<p>It runs in two ways. A free GitHub Pages site makes a public site from a GitHub repository, published straight from the desktop app. A portal server, which can run on your own computer, keeps content private to people with accounts, with Viewer, Creator and Administrator roles and teams that share projects. Teams can also share a project through a OneDrive, SharePoint, Dropbox or Google Drive folder, with no server at all.</p>
+<p>Both are open source under the Apache 2.0 license, free to use with no licences or seats.</p>
+<h2>Map the world you want</h2>
+<p>There&rsquo;s a line inside the program that sums up why I built it:</p>
+<figure class="pull-quote">
+<blockquote><p>Map the world you want.</p></blockquote>
+<figcaption>GIS Pro</figcaption>
+</figure>
+
+<p>Maps have always been a way to understand the world, but they are also a way to change it. A map can show where a fire station should go, which trees are storing the most carbon or which neighborhoods a new bus line would reach. The hard part has rarely been the idea. It has been the software, the scripts and the hours in between. GIS Pro is my attempt to shrink that distance, so more people can make the maps they have in mind.</p>
+<p>I still think back to that interview question. I don&rsquo;t think GIS Pro makes my contribution to the field a big one. But 50,000 conversations means a lot of people got unstuck on a script, finished an analysis or learned something new about their data. Now anyone can download a full GIS, with an agent that does the work alongside them, for free. If the honest answer used to be &ldquo;very small to none,&rdquo; I hope it&rsquo;s now a little bit bigger.</p>
+<hr>
+<p>GIS Pro Desktop and Enterprise are on <a href="https://github.com/brandonjgeo/GIS-Pro">GitHub</a>, with the installers under <a href="https://github.com/brandonjgeo/GIS-Pro/releases">Releases</a>. The original custom GPT is still in the <a href="https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro">GPT Store</a>. The project page is in my <a href="../../portfolio/gis-pro/">portfolio</a>.</p>
+  </div>
+  <footer class="post-end">
+    <a class="back" href="../">← All posts</a>
+  </footer>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="bar">
+    <span>© 2026 Brandon George</span>
+    <span class="links"><a href="../../stories/">Stories</a><a href="../../portfolio/">Portfolio</a><a href="../feed.xml">RSS</a><a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
