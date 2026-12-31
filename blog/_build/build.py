@@ -137,8 +137,7 @@ class Post:
             if value and not (value.startswith("https://") or IMAGE_RE.match(value)):
                 fail(path, f"{key} should be a file in portfolio/images/ (like images/map.png) or an https:// address.")
         self.links = []
-        for key, label in (("post", "Read the story"), ("link", meta.get("link_label") or "Visit"),
-                           ("paper", "Paper"), ("code", "Code")):
+        for key, label in (("link", meta.get("link_label") or "Visit"), ("paper", "Paper"), ("code", "Code")):
             href = meta.get(key, "")
             if href:
                 if not href.startswith(("https://", "http://")):
