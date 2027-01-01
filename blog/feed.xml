@@ -6,6 +6,13 @@
   <description>Posts and short stories by Brandon George.</description>
   <language>en</language>
   <item>
+    <title>There&#x27;s more to every place</title>
+    <link>https://brandonjgeo.github.io/blog/more-to-every-place/</link>
+    <guid isPermaLink="true">https://brandonjgeo.github.io/blog/more-to-every-place/</guid>
+    <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+    <description>How Magis grew from a custom GPT into a free, open source GIS, and why I gave it the MIT License.</description>
+  </item>
+  <item>
     <title>Hello, world</title>
     <link>https://brandonjgeo.github.io/blog/hello-world/</link>
     <guid isPermaLink="true">https://brandonjgeo.github.io/blog/hello-world/</guid>
