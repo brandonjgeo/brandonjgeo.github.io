@@ -5,6 +5,12 @@
   <link>https://brandonjgeo.github.io/blog/</link>
   <description>Posts and short stories by Brandon George.</description>
   <language>en</language>
-
+  <item>
+    <title>Hello, world</title>
+    <link>https://brandonjgeo.github.io/blog/hello-world/</link>
+    <guid isPermaLink="true">https://brandonjgeo.github.io/blog/hello-world/</guid>
+    <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+    <description>A first post for the new year, and what this blog will be about.</description>
+  </item>
 </channel>
 </rss>

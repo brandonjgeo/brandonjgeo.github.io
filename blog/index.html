@@ -35,8 +35,16 @@
 <section class="index">
   <h1 class="works-title">Writing</h1>
   <div class="filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="post" aria-pressed="false">Posts</button><button type="button" data-f="story" aria-pressed="false">Stories</button></div>
-  
-  <p class="empty" id="none">The first post is on its way.</p>
+  <ol class="entries" reversed>
+    <li class="entry" data-kind="post">
+      <a href="hello-world/">
+        <p class="entry-meta"><span class="kind">Post</span><span class="dot" aria-hidden="true">·</span><time datetime="2027-01-01">Jan 1, 2027</time><span class="dot" aria-hidden="true">·</span><span>1 min read</span></p>
+        <h2 class="entry-title">Hello, world</h2>
+        <p class="entry-dek">A first post for the new year, and what this blog will be about.</p>
+      </a>
+    </li>
+  </ol>
+  <p class="empty" id="none" hidden>The first post is on its way.</p>
 </section>
 <script>
 (function () {
