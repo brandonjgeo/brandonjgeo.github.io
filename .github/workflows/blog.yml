@@ -2,7 +2,10 @@ name: Build blog
 
 # Turns blog/posts/*.md, stories/posts/*.md and portfolio/projects/*.md into
 # HTML pages and commits them, so a new post, story or project only needs a
-# Markdown file. Touches nothing outside blog/, stories/ and portfolio/.
+# Markdown file. It also rebuilds the home page (index.html) from
+# blog/_build/home.html, since the home page lists the projects and the
+# featured writing. Touches nothing outside blog/, stories/, portfolio/ and
+# index.html.
 # A post with a future date waits until that day; the schedule below
 # rebuilds the site so it appears without a new commit.
 on:
@@ -45,9 +48,9 @@ jobs:
 
       - name: Commit generated pages
         run: |
-          git add -A blog stories portfolio
+          git add -A blog stories portfolio index.html
           if git diff --cached --quiet; then
-            echo "Blog, story and project pages already up to date."
+            echo "Home, blog, story and project pages already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"

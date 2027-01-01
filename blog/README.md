@@ -1,6 +1,12 @@
 # Blog
 
-A static Markdown blog served at <https://brandonjgeo.github.io/blog/>. No tracking, no analytics, no framework. It lives entirely in this `blog/` folder, so the landing page (`/index.html`) is never touched.
+A static Markdown site: the home page at <https://brandonjgeo.github.io/>, Writing at <https://brandonjgeo.github.io/blog/> and a page for each project. No tracking, no analytics, no framework.
+
+## The home page
+
+The home page (`/index.html`) opens on the 30-second introduction reel (`/reel.html`), then shows the Portfolio tiles and up to three pieces of writing, with a link to all of them. It is built from `blog/_build/home.html`, so edit that file and not `/index.html`. It rebuilds by itself whenever a post, story or project changes.
+
+Writing on the home page: mark a post or story with `featured: true` to show it there. Up to three featured pieces appear, newest first. With none marked, the three newest appear.
 
 ## Add a post
 
@@ -28,6 +34,7 @@ That works from the GitHub website too: open `blog/posts/`, choose **Add file â†
 | `draft: true` | Keeps the post off the site until you remove the line.            |
 | future `date` | Holds the post back until that day starts in Los Angeles time.    |
 | `slug: name`  | Sets the address yourself instead of using the file name.         |
+| `featured: true` | Shows it on the home page (see above).                         |
 
 ### Images
 
@@ -85,15 +92,15 @@ Give each chart its own `id` when a post has more than one. Figures, SVGs and ca
 
 ## Stories
 
-Short fiction lives at <https://brandonjgeo.github.io/stories/>, built by the same script with the same look. Add a story the same way as a post, but in `stories/posts/`: `stories/posts/the-long-walk.md` is published at `/stories/the-long-walk/`. Front matter is the same (`title`, `date`, and optionally `description`, `draft` and `slug`). The `date` only sets the order, newest first; it isn't shown.
+Short stories sit beside posts in Writing (<https://brandonjgeo.github.io/blog/>), marked Story, and the **Stories** button there shows only them. `/stories/` sends readers to that view. Add a story the same way as a post, but in `stories/posts/`: `stories/posts/the-long-walk.md` is published at `/stories/the-long-walk/`. Front matter is the same (`title`, `date`, and optionally `description`, `draft`, `slug` and `featured`). The `date` sets the order in Writing, newest first; it isn't shown on the story itself.
 
-The stories page is a plain list of titles, like an author's list of works, with no dates, summaries or reading times. A story page is set like a book: the title is centered, `description` (if you give one) appears under it as an italic subtitle, paragraphs run on with an indent instead of a blank gap, and a line with `* * *` (or `---`) marks a scene break. Stories have their own RSS feed at `/stories/feed.xml`.
+A story page is set like a book: the title is centered, `description` (if you give one) appears under it as an italic subtitle, paragraphs run on with an indent instead of a blank gap, and a line with `* * *` (or `---`) marks a scene break. Stories have their own RSS feed at `/stories/feed.xml`, and they also appear in the Writing feed at `/blog/feed.xml`.
 
 `stories/posts/the-surveyor.md` is a placeholder. Replace it with your first story, or add `draft: true` to hide it.
 
 ## Portfolio
 
-Projects live at <https://brandonjgeo.github.io/portfolio/>, built by the same script with the same look. The page is a grid of tiles: one column on a phone, two on a tablet and three on a wide screen. Each tile opens a project page.
+Projects appear as tiles in the Portfolio section of the home page: one column on a phone, two on a tablet and three on a wide screen. Each tile opens a project page in the same look as the blog. `/portfolio/` sends readers to that section.
 
 Add a project as a Markdown file in `portfolio/projects/`: `portfolio/projects/field-mapper.md` is published at `/portfolio/field-mapper/`. The page itself is written like a blog post, with headings, images, charts and code.
 
@@ -127,7 +134,7 @@ What the project was, what you built and what came of it.
 | `code`        | Adds a **Code** button to its source.                                          |
 | `draft: true`, `slug` | Same as for posts.                                                     |
 
-The portfolio has no RSS feed. The footer on every page links the blog, stories and portfolio to each other.
+The portfolio has no RSS feed. Every page has the same footer: your name on the left, and GitHub, LinkedIn and X icons on the right (set in `SOCIAL` at the top of `build.py`).
 
 ## Build it yourself (optional)
 
@@ -136,7 +143,7 @@ python3 -m pip install markdown
 python3 blog/_build/build.py
 ```
 
-Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the repo root and visit <http://localhost:8000/blog/>.
+Then run `python3 -m http.server` at the repo root and visit <http://localhost:8000/>.
 
 ## How it fits together
 
@@ -146,10 +153,13 @@ Then open `blog/index.html` in a browser, or run `python3 -m http.server` at the
 | `stories/posts/*.md`       | Your stories.                                        |
 | `portfolio/projects/*.md`  | Your projects. Pictures go in `portfolio/images/`.   |
 | `blog/_build/build.py`     | Turns posts into pages. Settings are at the top.     |
+| `blog/_build/home.html`    | The home page template.                              |
+| `reel.html`                | The introduction reel, shown at the top of the home page. |
 | `blog/assets/`             | Styles (`blog.css`) and the light/dark toggle.       |
 | `blog/assets/data/`        | Data files for charts, refreshed by an Action.       |
 | `blog/index.html`, `blog/<slug>/`, `blog/feed.xml` | Generated. Don't edit by hand. |
-| `stories/index.html`, `stories/<slug>/`, `stories/feed.xml` | Generated. Don't edit by hand. |
-| `portfolio/index.html`, `portfolio/<slug>/` | Generated. Don't edit by hand. |
+| `index.html`               | Generated from `blog/_build/home.html`. Don't edit by hand. |
+| `stories/index.html`, `stories/<slug>/`, `stories/feed.xml` | Generated. `stories/index.html` forwards to Writing. |
+| `portfolio/index.html`, `portfolio/<slug>/` | Generated. `portfolio/index.html` forwards to the home page. |
 
 The blog, stories and portfolio open in dark mode. A reader's light/dark choice is kept in their own browser. To open on the white page instead, set `THEME_DEFAULT = "light"` in `build.py`, or `"system"` to follow the reader's device setting.

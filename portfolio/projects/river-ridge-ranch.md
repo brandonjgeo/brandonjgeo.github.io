@@ -4,7 +4,7 @@ date: 2021-08-06
 year: 2021
 description: A carbon sequestration report for River Ridge Ranch, built from drone imagery and field data for my master's at Cal State Long Beach.
 tags: Remote sensing, UAV, Python
-image: images/river-ridge-species-classification.jpg
+image: images/river-ridge-aerial.jpg
 hero: images/river-ridge-aerial.jpg
 hero_alt: Grayscale aerial image from the project, showing scattered trees, a dirt road and open grassland
 link: https://storymaps.arcgis.com/stories/ac4b7dfedc614e3ba7e0bd15b2ca6b2c

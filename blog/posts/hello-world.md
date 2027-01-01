@@ -1,18 +1,21 @@
 ---
 title: Hello, world
-date: 2026-12-30
+date: 2027-01-01
+featured: true
 description: A first post for the new year, and what this blog will be about.
 ---
 
-Welcome. This is the first post here, going up just before 2027.
+Happy New Year, and welcome. This is the first post here, going up on the first day of 2027.
 
 ## What I'll write about
 
-Mostly the things I spend my days on:
+A lot of it will come from the things I spend my days on:
 
 - Geospatial science, and what changes when maps meet machine learning
 - Agentic AI, and building systems that do real work
 - Leadership, and what I'm learning about building teams
+
+That's where I'll start, not where I'll stop. I'll also write short stories, and about whatever else I'm curious about at the time.
 
 > Writing is how I find out what I actually think.
 
