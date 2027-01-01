@@ -43,6 +43,6 @@ I built it around a few rules:
 
 ## Where it started
 
-Magis began as GIS Pro, my GIS assistant plugin for ChatGPT, which people have used in over 50,000 conversations. In December 2026 GIS Pro became an open skill for ChatGPT, Claude, Gemini and other tools, and I started planning a desktop app around it. That app is Magis. I renamed it because "GIS Pro" was too close to ArcGIS Pro and to an existing mobile app.
+Magis began as GIS Pro, my GIS assistant plugin for ChatGPT, which people have used in over 50,000 conversations. In December 2026 GIS Pro became an open skill for ChatGPT, Claude, Gemini and other tools, and I started planning a desktop app around it. That app is Magis. The software outgrew the name it started with, and it deserved a name of its own.
 
 The original skill lives on inside Magis as the agent's GIS expertise. Magis is open source under the MIT License, free to use with no licenses or seats.
