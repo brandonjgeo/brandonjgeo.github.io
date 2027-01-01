@@ -21,7 +21,7 @@ What I didn't see at first was that the valuable part of GIS Pro was never ChatG
 
 But a skill can only tell you how to run an analysis. It can't run it for you. Closing that gap meant building the GIS itself, so I started planning a desktop app with the skill inside it as the agent's GIS expertise.
 
-For a short while it was called GIS Pro Desktop and GIS Pro Enterprise. But the software outgrew its origin name and deserved a name of its own: Magis.
+The software outgrew its origin name and deserved a name of its own: Magis.
 
 ## What Magis is
 
@@ -33,7 +33,7 @@ Its agent is what makes it different. You describe the work, and the agent plans
 
 ## Why MIT
 
-Magis didn't start out under the MIT License. I first chose the GPL, then Apache 2.0, and on December 30, 2026 I settled on MIT for both the app and the skill. Here's why.
+Magis is open source under the MIT License. That was a deliberate choice, and here's why I made it.
 
 MIT is the simplest permissive license there is. Anyone can use Magis, change it, sell it and build on it, in open or closed work, as long as they keep the copyright and license notice. That's the whole deal.
 
