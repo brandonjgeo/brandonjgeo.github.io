@@ -4,7 +4,7 @@ date: 2023-11-06
 year: 2023
 description: A GIS assistant plugin I built for ChatGPT, with over 500 reviews at 4.3 stars and 50,000 conversations.
 tags: Generative AI, GIS, Python
-image: images/gis-pro-mark.svg
+image: images/gis-pro-tile.svg
 hero: none
 link: https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro
 link_label: Try it in ChatGPT
