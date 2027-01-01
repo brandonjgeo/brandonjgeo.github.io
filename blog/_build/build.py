@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""Build the static blog and the stories section.
+"""Build the home page, the writing pages and the project pages.
 
-Reads every Markdown file in blog/posts/ and writes:
-  blog/index.html            the list of posts
-  blog/<slug>/index.html     one page per post  ->  /blog/<slug>/
-  blog/feed.xml              an RSS feed
+Reads every Markdown file in blog/posts/, stories/posts/ and
+portfolio/projects/ and writes:
+  index.html                 the home page: the intro reel, the project tiles
+                             and up to three featured pieces of writing,
+                             filled into blog/_build/home.html
+  blog/index.html            Writing: every post and story in one list,
+                             with All, Posts and Stories filters
+  blog/<slug>/index.html     one page per post     ->  /blog/<slug>/
+  stories/<slug>/index.html  one page per story    ->  /stories/<slug>/
+  portfolio/<slug>/index.html one page per project ->  /portfolio/<slug>/
+  blog/feed.xml              an RSS feed of posts and stories
+  stories/feed.xml           an RSS feed of stories only
 
-and does the same for stories/posts/ into stories/  ->  /stories/<slug>/,
-and for portfolio/projects/ into portfolio/  ->  /portfolio/<slug>/ (a grid
-of project tiles, no feed). All sections share one set of templates and
+/stories/ and /portfolio/ have no page of their own any more: they send the
+reader to Writing and to the Portfolio section of the home page, so old links
+keep working. All pages but the home page share one set of templates and
 blog/assets/blog.css.
 
 Run from anywhere:  python3 blog/_build/build.py
@@ -32,9 +40,9 @@ import markdown
 # ---------------------------------------------------------------- settings
 SITE_URL = "https://brandonjgeo.github.io"
 AUTHOR = "Brandon George"
-BLOG_TITLE = "Blog"
+BLOG_TITLE = "Writing"
 # Not shown on the page; used for search results, link previews and the RSS feed.
-BLOG_LEDE = "Notes on geospatial science, agentic AI and leadership."
+BLOG_LEDE = "Posts and short stories by Brandon George."
 # "dark" opens every reader on the navy page until they flip the toggle.
 # "light" opens on the white page instead, and "system" follows the reader's
 # device setting. A reader who has flipped the toggle keeps their own choice.
@@ -51,6 +59,17 @@ STORIES_LEDE = "Short fiction by Brandon George."
 
 PORTFOLIO_TITLE = "Portfolio"
 PORTFOLIO_LEDE = "Projects by Brandon George."
+
+# The home page shows at most this many pieces of writing: the ones marked
+# featured: true, newest first, or the newest ones when none are marked.
+HOME_WRITING = 3
+
+# Social links, drawn as icons on the right of every footer.
+SOCIAL = [
+    ('GitHub', 'https://github.com/brandonjgeo', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>'),
+    ('LinkedIn', 'https://linkedin.com/in/brandonjgeo', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>'),
+    ('X', 'https://x.com/brandonjgeo', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>'),
+]
 
 BLOG_DIR = Path(__file__).resolve().parent.parent
 SITE_DIR = BLOG_DIR.parent
@@ -84,22 +103,23 @@ class Section:
     """One list of pages built from a folder of Markdown files."""
 
     def __init__(self, *, name: str, title: str, lede: str, item: str, assets: str,
-                 sources: str = "posts", feed: bool = True):
+                 sources: str = "posts", feed: bool = True, label: str = ""):
         self.name = name            # folder and URL: /<name>/
         self.title = title
         self.lede = lede
         self.item = item            # "post", "story" or "project", used in labels
         self.assets = assets        # path from this section's index to blog/assets/
         self.feed = feed            # whether it gets an RSS feed
+        self.label = label          # the word before the date in Writing: "Post" or "Story"
         self.dir = SITE_DIR / name
         self.sources = self.dir / sources
         self.url = f"{SITE_URL}/{name}/"
 
 
 BLOG = Section(name="blog", title=BLOG_TITLE, lede=BLOG_LEDE, item="post",
-               assets="assets/")
+               assets="assets/", label="Post")
 STORIES = Section(name="stories", title=STORIES_TITLE, lede=STORIES_LEDE, item="story",
-                  assets="../blog/assets/")
+                  assets="../blog/assets/", label="Story")
 PORTFOLIO = Section(name="portfolio", title=PORTFOLIO_TITLE, lede=PORTFOLIO_LEDE, item="project",
                     assets="../blog/assets/", sources="projects", feed=False)
 SECTIONS = [BLOG, STORIES, PORTFOLIO]
@@ -122,6 +142,8 @@ class Post:
         except ValueError:
             fail(path, "needs a date like 2026-12-20 in its front matter.")
         self.draft = meta.get("draft", "").lower() in {"true", "yes", "1"}
+        # Shown on the home page (posts and stories; see HOME_WRITING).
+        self.featured = meta.get("featured", "").lower() in {"true", "yes", "1"}
         # Project fields (portfolio only; ignored elsewhere).
         self.tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
         self.year = meta.get("year") or str(self.date.year)
@@ -201,14 +223,29 @@ def theme_boot() -> str:
     )
 
 
+def social_links() -> str:
+    return "".join(
+        f'<a href="{esc(href)}" rel="noopener" aria-label="{esc(name)}" title="{esc(name)}">{svg}</a>'
+        for name, href, svg in SOCIAL
+    )
+
+
+def footer_html(cls: str = "site-footer") -> str:
+    # The same footer on every page: the name on the left, social icons on the right.
+    attr = f' class="{cls}"' if cls else ""
+    return f"""<footer{attr}>
+  <div class="bar">
+    <span>© {dt.date.today().year} {esc(AUTHOR)}</span>
+    <span class="social" role="group" aria-label="Social links">{social_links()}</span>
+  </div>
+</footer>"""
+
+
 def page(*, section: Section, title: str, description: str, canonical: str, root: str, body: str,
-         og_type: str = "website") -> str:
+         og_type: str = "website", extra_head: str = "") -> str:
     """root is the relative path from this page back to the section's index (/blog/ or /stories/)."""
     assets = root + section.assets
-    # Footer: every other section, then this section's feed if it has one.
-    links = "".join(f'<a href="{root}../{s.name}/">{s.title}</a>' for s in SECTIONS if s is not section)
-    if section.feed:
-        links += f'<a href="{root}feed.xml">RSS</a>'
+    home = root + "../"
     feed_link = (f'<link rel="alternate" type="application/rss+xml" title="{esc(AUTHOR)} · {esc(section.title)}" '
                  f'href="{root}feed.xml">\n') if section.feed else ""
     return f"""<!DOCTYPE html>
@@ -233,25 +270,20 @@ def page(*, section: Section, title: str, description: str, canonical: str, root
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="{assets}blog.css">
-<script src="{assets}theme.js" defer></script>
+<script src="{assets}theme.js" defer></script>{extra_head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="{root}">{esc(AUTHOR)}</a>
+    <a class="brand" href="{home}">{esc(AUTHOR)}</a>
     <button class="theme-toggle" type="button" aria-label="Switch to {'light' if STATIC_THEME == 'dark' else 'dark'} mode" aria-pressed="{'true' if STATIC_THEME == 'dark' else 'false'}">{ICON_MOON}{ICON_SUN}</button>
   </div>
 </header>
 <main id="main">
 {body}
 </main>
-<footer class="site-footer">
-  <div class="bar">
-    <span>© {dt.date.today().year} {esc(AUTHOR)}</span>
-    <span class="links">{links}<a href="https://github.com/brandonjgeo">GitHub</a><a href="https://linkedin.com/in/brandonjgeo">LinkedIn</a></span>
-  </div>
-</footer>
+{footer_html()}
 </body>
 </html>
 """
@@ -277,7 +309,7 @@ def render_story(post: Post) -> str:
 {post.html}
   </div>
   <footer class="post-end">
-    <a class="back" href="../">← All stories</a>
+    <a class="back" href="../../blog/">← All writing</a>
   </footer>
 </article>"""
     return page(
@@ -348,7 +380,7 @@ def render_project(post: Post) -> str:
 {post.html}
   </div>
   <footer class="post-end">
-    <a class="back" href="../">← All projects</a>
+    <a class="back" href="../../#work">← All projects</a>
   </footer>
 </article>"""
     return page(
@@ -362,15 +394,15 @@ def render_project(post: Post) -> str:
     )
 
 
-def render_project_grid(section: Section, posts: list[Post]) -> str:
+def project_tiles(posts: list[Post], prefix: str) -> str:
     # A grid of tiles: picture, year and tags, title, one-line summary.
-    if posts:
-        tiles = []
-        for p in posts:
-            art = project_image(p, "", "tile-img", tile=True) if p.image else contour_art(p.slug)
-            dek = f'\n          <p class="tile-dek">{esc(p.description)}</p>' if p.description else ""
-            tiles.append(f"""    <li class="tile">
-      <a href="{p.slug}/">
+    # prefix is the path from the page that shows them to portfolio/.
+    tiles = []
+    for p in posts:
+        art = project_image(p, prefix, "tile-img", tile=True) if p.image else contour_art(p.slug)
+        dek = f'\n          <p class="tile-dek">{esc(p.description)}</p>' if p.description else ""
+        tiles.append(f"""    <li class="tile">
+      <a href="{prefix}{p.slug}/">
         <div class="tile-media">{art}</div>
         <div class="tile-body">
           <p class="tile-meta">{project_meta(p)}</p>
@@ -378,21 +410,27 @@ def render_project_grid(section: Section, posts: list[Post]) -> str:
         </div>
       </a>
     </li>""")
-        listing = '<ul class="tiles">\n' + "\n".join(tiles) + "\n  </ul>"
-    else:
-        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
-    body = f"""<section class="index portfolio-index">
-  <h1 class="works-title">{esc(section.title)}</h1>
-  {listing}
-</section>"""
-    return page(
-        section=section,
-        title=f"{section.title} · {AUTHOR}",
-        description=section.lede,
-        canonical=section.url,
-        root="",
-        body=body,
-    )
+    return '  <ul class="tiles">\n' + "\n".join(tiles) + "\n  </ul>"
+
+
+def render_redirect(section: Section, target: str, where: str) -> str:
+    # /stories/ and /portfolio/ now live elsewhere; this page sends old links on.
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="{GENERATOR}">
+<title>{esc(section.title)} · {esc(AUTHOR)}</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{SITE_URL}/{where}">
+<script>location.replace({target!r})</script>
+</head>
+<body>
+<p><a href="{target}">{esc(section.title)} has moved. Continue</a></p>
+</body>
+</html>
+"""
 
 
 def render_post(post: Post) -> str:
@@ -414,7 +452,7 @@ def render_post(post: Post) -> str:
 {post.html}
   </div>
   <footer class="post-end">
-    <a class="back" href="../">← All posts</a>
+    <a class="back" href="../">← All writing</a>
   </footer>
 </article>"""
     return page(
@@ -428,50 +466,62 @@ def render_post(post: Post) -> str:
     )
 
 
-def render_story_list(section: Section, posts: list[Post]) -> str:
-    # An author's list of works: just the titles, newest first.
-    if posts:
-        items = "\n".join(f'    <li><a href="{p.slug}/">{esc(p.title)}</a></li>' for p in posts)
-        listing = f'<ul class="works">\n{items}\n  </ul>'
-    else:
-        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
-    body = f"""<section class="index works-index">
-  <h1 class="works-title">{esc(section.title)}</h1>
-  {listing}
-</section>"""
-    return page(
-        section=section,
-        title=f"{section.title} · {AUTHOR}",
-        description=section.lede,
-        canonical=section.url,
-        root="",
-        body=body,
-    )
+def item_href(p: Post, from_section: Section) -> str:
+    # The link to a post or story from a page in from_section's folder.
+    return f"{p.slug}/" if p.section is from_section else f"../{p.section.name}/{p.slug}/"
 
 
-def render_index(section: Section, posts: list[Post]) -> str:
-    if section is STORIES:
-        return render_story_list(section, posts)
-    if section is PORTFOLIO:
-        return render_project_grid(section, posts)
-    if posts:
-        items = "\n".join(
-            f"""    <li class="entry">
-      <a href="{p.slug}/">
-        <p class="entry-meta">{meta_line(p)}</p>
+def writing_meta(p: Post) -> str:
+    return (f'<span class="kind">{p.section.label}</span><span class="dot" aria-hidden="true">·</span>'
+            + meta_line(p))
+
+
+def render_writing(section: Section, posts: list[Post]) -> str:
+    # Writing: every post and story, newest first, each marked Post or Story,
+    # with filters for one kind. #posts or #stories in the address picks one.
+    items = "\n".join(
+        f"""    <li class="entry" data-kind="{p.section.item}">
+      <a href="{item_href(p, section)}">
+        <p class="entry-meta">{writing_meta(p)}</p>
         <h2 class="entry-title">{esc(p.title)}</h2>
         {f'<p class="entry-dek">{esc(p.description)}</p>' if p.description else ''}
       </a>
     </li>"""
-            for p in posts
-        )
-        listing = f'<ol class="entries" reversed>\n{items}\n  </ol>'
-    else:
-        listing = f'<p class="empty">The first {section.item} is on its way.</p>'
+        for p in posts
+    )
+    listing = f'<ol class="entries" reversed>\n{items}\n  </ol>' if posts else ""
+    kinds = [("post", "Posts"), ("story", "Stories")]
+    # Shown when the chosen filter has nothing in it yet.
+    empty = f'\n  <p class="empty" id="none"{"" if not posts else " hidden"}>The first post is on its way.</p>'
+    buttons = '<button type="button" data-f="all" aria-pressed="true">All</button>' + "".join(
+        f'<button type="button" data-f="{k}" aria-pressed="false">{label}</button>' for k, label in kinds
+    )
+    script = """<script>
+(function () {
+  var buttons = [].slice.call(document.querySelectorAll(".filter button"));
+  var items = [].slice.call(document.querySelectorAll(".entry"));
+  var none = document.getElementById("none");
+  function show(kind) {
+    var count = 0;
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === kind)); });
+    items.forEach(function (li) {
+      var on = kind === "all" || li.dataset.kind === kind;
+      li.hidden = !on;
+      if (on) count++;
+    });
+    none.textContent = "The first " + (kind === "story" ? "story" : "post") + " is on its way.";
+    none.hidden = count > 0;
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.f); }); });
+  show(location.hash === "#stories" ? "story" : location.hash === "#posts" ? "post" : "all");
+})();
+</script>"""
     body = f"""<section class="index">
-  <h1 class="visually-hidden">{esc(section.title)}</h1>
-  {listing}
-</section>"""
+  <h1 class="works-title">{esc(section.title)}</h1>
+  <div class="filter" role="group" aria-label="Show">{buttons}</div>
+  {listing}{empty}
+</section>
+{script}"""
     return page(
         section=section,
         title=f"{section.title} · {AUTHOR}",
@@ -480,6 +530,26 @@ def render_index(section: Section, posts: list[Post]) -> str:
         root="",
         body=body,
     )
+
+
+def render_home(projects: list[Post], writing: list[Post]) -> str:
+    # The home page: blog/_build/home.html with the project tiles, the
+    # featured writing and the footer filled in.
+    template = (Path(__file__).resolve().parent / "home.html").read_text(encoding="utf-8")
+    featured = [p for p in writing if p.featured][:HOME_WRITING] or writing[:HOME_WRITING]
+    rows = "".join(
+        f'<a href="{p.section.name}/{p.slug}/"><span class="row"><b>{esc(p.title)}</b>'
+        f'<time datetime="{p.date.isoformat()}">{p.section.label} · {nice_date(p.date)}</time></span>'
+        + (f"<p>{esc(p.description)}</p>" if p.description else "") + "</a>"
+        for p in featured
+    )
+    posts = f'<div class="posts">{rows}</div>' if featured else '<p class="empty">The first post is on its way.</p>'
+    tiles = project_tiles(projects, "portfolio/") if projects else '<p class="empty">The first project is on its way.</p>'
+    for mark, value in (("<!--@PORTFOLIO-->", tiles), ("<!--@WRITING-->", posts), ("<!--@FOOTER-->", footer_html(""))):
+        if mark not in template:
+            sys.exit(f"home.html: the {mark} marker is missing.")
+        template = template.replace(mark, value)
+    return template
 
 
 def render_feed(section: Section, posts: list[Post]) -> str:
@@ -517,7 +587,8 @@ def write(path: Path, text: str) -> None:
         print(f"wrote {path.relative_to(SITE_DIR)}")
 
 
-def build(section: Section) -> None:
+def build(section: Section) -> list[Post]:
+    """Write one page per live item in the section and return them, newest first."""
     posts = [Post(p, section) for p in sorted(section.sources.glob("*.md"))]
     seen: dict[str, Path] = {}
     for p in posts:
@@ -542,20 +613,28 @@ def build(section: Section) -> None:
 
     for p in live:
         write(section.dir / p.slug / "index.html", render_post(p))
-    write(section.dir / "index.html", render_index(section, live))
-    if section.feed:
-        write(section.dir / "feed.xml", render_feed(section, live))
     drafts = sum(p.draft for p in posts)
     later = sorted(p.date.isoformat() for p in posts if not p.draft and p.date > today)
     word = {"post": "posts", "story": "stories", "project": "projects"}[section.item]
     print(f"{section.name}: {len(live)} {word} published"
           + (f", {drafts} draft(s) skipped" if drafts else "")
           + (f", {len(later)} waiting for {', '.join(later)}" if later else ""))
+    return live
+
+
+def newest_first(posts: list[Post]) -> list[Post]:
+    return sorted(posts, key=lambda p: (p.date, p.title), reverse=True)
 
 
 def main() -> None:
-    for section in SECTIONS:
-        build(section)
+    posts, stories, projects = (build(s) for s in SECTIONS)
+    writing = newest_first(posts + stories)
+    write(BLOG.dir / "index.html", render_writing(BLOG, writing))
+    write(BLOG.dir / "feed.xml", render_feed(BLOG, writing))
+    write(STORIES.dir / "feed.xml", render_feed(STORIES, stories))
+    write(STORIES.dir / "index.html", render_redirect(STORIES, "../blog/#stories", "blog/"))
+    write(PORTFOLIO.dir / "index.html", render_redirect(PORTFOLIO, "../#work", ""))
+    write(SITE_DIR / "index.html", render_home(projects, writing))
 
 
 if __name__ == "__main__":

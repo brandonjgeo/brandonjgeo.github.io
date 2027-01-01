@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Blog, stories and portfolio by Brandon George.">
 <link rel="canonical" href="https://brandonjgeo.github.io/">
+<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brandon George">
 <meta property="og:title" content="Brandon George">
@@ -107,11 +108,17 @@
   .btn.quiet:hover{border-color:transparent;}
   .btn svg{width:14px;height:14px;flex:none;}
   .btn:focus-visible,.ctl:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
-  #play{position:relative;min-height:54px;padding:14px 26px;font-size:14px;}
+  #play{position:relative;width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;}
+  #play svg{width:16px;height:16px;margin-left:3px;}
+  #gate .actions{gap:10px;}
+  #play-muted,#skip-gate{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border-color:var(--line-strong);background:rgba(8,17,30,.35);color:var(--paper-dim);}
+  #play-muted svg,#skip-gate svg{width:18px;height:18px;}
+  #play-muted:hover,#skip-gate:hover{border-color:var(--gold);color:var(--gold);}
   #play::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--gold);opacity:0;
-    animation:pulse 2.2s ease-out infinite;pointer-events:none;}
+    animation:pulse-round 2.2s ease-out infinite;pointer-events:none;}
   #play:disabled::after{animation:none;}
   @keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.25,1.6)}}
+  @keyframes pulse-round{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
   .note{margin-top:28px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--paper-faint);}
   .note kbd{font-family:inherit;color:var(--paper-dim);}
   @media (hover:none){ .note .keys{display:none;} }
@@ -137,6 +144,8 @@
   #end{position:fixed;left:0;right:0;z-index:4;top:var(--end-y,72%);display:flex;justify-content:center;flex-wrap:wrap;gap:10px;
     padding:0 20px;opacity:0;visibility:hidden;transform:translateY(10px);
     transition:opacity .6s ease, transform .6s ease, visibility .6s;}
+  #e-replay{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;}
+  #e-replay svg{width:18px;height:18px;}
   #end.show{opacity:1;visibility:visible;transform:none;}
 
   @media (prefers-reduced-motion:reduce){
@@ -147,22 +156,26 @@
 </style>
 </head>
 <body>
-<canvas id="stage" role="img" aria-label="Animated résumé reel for Brandon George, Geospatial Scientist. A text transcript follows."></canvas>
+<canvas id="stage" role="img" aria-label="Animated introduction reel for Brandon George, Geospatial Scientist. A text transcript follows."></canvas>
 <div class="grain" aria-hidden="true"></div>
 <div id="safe" aria-hidden="true"></div>
 
 <section id="gate" aria-labelledby="gate-title">
   <div class="gate-inner">
-    <p class="kicker">Résumé reel · 0:30</p>
+    <p class="kicker">Introduction reel · 0:30</p>
     <h1 id="gate-title"><span class="hi">Hello.</span>I'm Brandon.</h1>
     <p class="lede">Thirty seconds on agentic AI, enterprise geospatial and leadership, cut to its own soundtrack.</p>
     <div class="actions">
-      <button id="play" class="btn primary" type="button" disabled>
+      <button id="play" class="btn primary" type="button" title="Play with sound" disabled>
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.8v10.4L12 7z" fill="currentColor"/></svg>
-        <span class="lbl">Loading…</span>
+        <span class="lbl sr-only">Loading…</span>
       </button>
-      <button id="play-muted" class="btn" type="button" disabled>Play muted</button>
-      <button id="skip-gate" class="btn quiet" type="button" disabled>Skip intro</button>
+      <button id="play-muted" class="btn" type="button" title="Play muted" aria-label="Play muted" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" stroke="none"/><path d="M13.5 7.5l5 5M18.5 7.5l-5 5"/></svg>
+      </button>
+      <button id="skip-gate" class="btn" type="button" title="Skip intro" aria-label="Skip intro" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5v11l7.5-5.5z" fill="currentColor" stroke="none"/><path d="M15.5 4.5v11"/></svg>
+      </button>
     </div>
     <p class="note">Best with sound<span class="keys"> · <kbd>Space</kbd> pause · <kbd>M</kbd> mute · <kbd>R</kbd> replay · <kbd>S</kbd> skip</span></p>
   </div>
@@ -188,12 +201,11 @@
 </div>
 
 <nav id="end" aria-label="After the reel">
-  <button id="e-replay" class="btn primary" type="button">
+  <button id="e-replay" class="btn primary" type="button" title="Replay" aria-label="Replay">
     <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 8.5A6 6 0 1 1 5 13.6"/><path d="M3.6 3.8v4.9h4.9"/></svg>
-    Replay
   </button>
-  <a class="btn" href="/blog/">Blog</a>
-  <a class="btn" href="/portfolio/">Portfolio</a>
+  <a class="btn" href="/#writing" target="_top">Blog</a>
+  <a class="btn" href="/#work" target="_top">Portfolio</a>
 </nav>
 
 <div class="sr-only" id="transcript">

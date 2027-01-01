@@ -117,7 +117,13 @@ a { color: inherit; }
   color: var(--faint);
 }
 .site-footer .bar { min-height: 72px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px; }
-.site-footer .links { display: flex; gap: 18px; }
+/* Social links, drawn as icons: 44px targets that follow the theme. */
+.site-footer .social { display: flex; gap: 4px; }
+.site-footer .social a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%;
+}
+.site-footer .social svg { width: 20px; height: 20px; fill: currentColor; }
 .site-footer a { color: var(--muted); text-decoration: none; }
 .site-footer a:hover { color: var(--accent); }
 
@@ -154,6 +160,18 @@ a { color: inherit; }
 .entry a:hover .entry-title { color: var(--accent); }
 .entry-dek { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--muted); }
 .empty { padding: 32px 0; color: var(--muted); font-family: var(--serif); font-size: 18px; }
+
+/* Writing: filters for All, Posts and Stories, and the kind before the date. */
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 8px; }
+.filter button {
+  min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--muted);
+  font: 500 14px var(--sans); cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.filter button:hover, .filter button[aria-pressed="true"] { color: var(--heading); border-color: var(--gold); }
+.entry-meta .kind { color: var(--accent); }
 
 /* ---------- a post ---------- */
 .post { max-width: var(--column); margin: 0 auto; padding: 64px 24px 0; }
